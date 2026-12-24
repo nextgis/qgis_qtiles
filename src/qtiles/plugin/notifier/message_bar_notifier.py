@@ -1,22 +1,33 @@
 import re
 import uuid
+from html import escape
 from typing import TYPE_CHECKING, List, Optional
 
 from qgis.core import Qgis
 from qgis.gui import QgsMessageBar, QgsMessageBarItem
 from qgis.PyQt.QtCore import QObject, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
-from qgis.PyQt.QtWidgets import QMessageBox, QPushButton, QWidget
+from qgis.PyQt.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QSizePolicy,
+    QWidget,
+)
 from qgis.utils import iface
 
-from qtiles.core.constants import PLUGIN_NAME
-from qtiles.core.exceptions import QTilesError, QTilesWarning
-from qtiles.core.logging import logger
-from qtiles.core.utils import utm_tags
-from qtiles.notifier.notifier_interface import NotifierInterface
-from qtiles.qtiles_interface import (
-    QTilesInterface,
+from qtiles.platform.nextgis import report_issue, utm_tags
+from qtiles.platform.qgis.localization import plugin_metadata
+from qtiles.platform.qgis.logging import (
+    map_qgis_level_to_logging,
+    open_message_log,
 )
+from qtiles.platform.qt.qobject import is_qobject_alive
+from qtiles.plugin.identity import PACKAGE_NAME, PLUGIN_NAME
+from qtiles.plugin.logging import logger
+from qtiles.plugin.notifier.notifier_interface import NotifierInterface
+from qtiles.shared.exceptions import QTilesError, QTilesWarning
 
 if TYPE_CHECKING:
     from qgis.gui import QgisInterface
@@ -25,8 +36,10 @@ if TYPE_CHECKING:
 
 
 def let_us_know() -> None:
-    plugin = QTilesInterface.instance()
-    tracker_url = plugin.metadata.get("general", "tracker")
+    tracker_url = plugin_metadata(PACKAGE_NAME, "tracker")
+    if not tracker_url:
+        report_issue()
+        return
 
     if "github" in tracker_url:
         QDesktopServices.openUrl(QUrl(tracker_url))
@@ -36,7 +49,7 @@ def let_us_know() -> None:
 
 
 def open_logs() -> None:
-    iface.openMessageLog()
+    open_message_log(iface, PLUGIN_NAME)
 
 
 class MessageBarNotifier(NotifierInterface):
@@ -60,7 +73,10 @@ class MessageBarNotifier(NotifierInterface):
 
     def __del__(self) -> None:
         """Dismiss all messages on object deletion."""
-        self.dismiss_all()
+        # A dialog's QObject children may be destroyed before this wrapper.
+        message_bar = getattr(self, "_message_bar", None)
+        if is_qobject_alive(message_bar):
+            self.dismiss_all()
 
     def display_message(
         self,
@@ -80,9 +96,7 @@ class MessageBarNotifier(NotifierInterface):
         custom_widgets = widgets if widgets else []
 
         message_bar = self._message_bar
-        widget = message_bar.createMessage(PLUGIN_NAME, message)
-        if widget is None:
-            raise RuntimeError("Failed to create QGIS message bar item")
+        widget = self._create_message(message)
 
         for custom_widget in custom_widgets:
             custom_widget.setParent(widget)
@@ -93,7 +107,13 @@ class MessageBarNotifier(NotifierInterface):
         message_id = str(uuid.uuid4())
         item.setProperty("QTilesMessageId", message_id)
 
-        logger.log(level, message)
+        severity = map_qgis_level_to_logging(level)
+        if severity is not None:
+            logger.log(
+                severity,
+                message,
+                extra={"qgis_success": level == Qgis.MessageLevel.Success},
+            )
 
         return message_id
 
@@ -116,9 +136,7 @@ class MessageBarNotifier(NotifierInterface):
         message = error.user_message.rstrip(".") + "."
 
         message_bar = self._message_bar
-        widget = message_bar.createMessage(PLUGIN_NAME, message)
-        if widget is None:
-            raise RuntimeError("Failed to create QGIS message bar item")
+        widget = self._create_message(message)
 
         if not isinstance(error, Warning):
             self._add_error_buttons(error, widget)
@@ -139,6 +157,27 @@ class MessageBarNotifier(NotifierInterface):
             logger.warning(error.user_message)
 
         return error.error_id
+
+    def _create_message(self, message: str) -> QgsMessageBarItem:
+        # The native QTextBrowser is fixed to 1.75em, clipping wrapped text.
+        # A QLabel lets the layout grow with the available width and font.
+        item = self._message_bar.createMessage("", "")
+        if item is None:
+            raise RuntimeError("Failed to create QGIS message bar item")
+        label = QLabel(f"<b>{escape(PLUGIN_NAME)}:</b> {message}", item)
+        owner = self._message_bar.parentWidget()
+        label.setFont(
+            owner.font() if owner is not None else self._message_bar.font()
+        )
+        label.setWordWrap(True)
+        label.setOpenExternalLinks(False)
+        label.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
+        layout = item.layout()
+        assert isinstance(layout, QHBoxLayout)
+        layout.addWidget(label, 1)
+        return item
 
     def dismiss_message(self, message_id: str) -> None:
         """Dismiss a specific message by its identifier.
@@ -172,33 +211,31 @@ class MessageBarNotifier(NotifierInterface):
                 iface.mainWindow(), user_message, error.detail or ""
             )
 
-        widget = item
-
         if error.try_again is not None:
 
             def try_again() -> None:
-                error.try_again()
                 self._message_bar.popWidget(item)
+                error.try_again()
 
             button = QPushButton(self.tr("Try again"))
             button.pressed.connect(try_again)
-            widget.layout().addWidget(button)
+            item.layout().addWidget(button)
 
         for action_name, action_callback in error.actions:
             button = QPushButton(action_name)
             button.pressed.connect(action_callback)
-            widget.layout().addWidget(button)
+            item.layout().addWidget(button)
 
         if error.detail is not None:
             button = QPushButton(self.tr("Details"))
             button.pressed.connect(show_details)
-            widget.layout().addWidget(button)
+            item.layout().addWidget(button)
         else:
             button = QPushButton(self.tr("Open logs"))
             button.pressed.connect(open_logs)
-            widget.layout().addWidget(button)
+            item.layout().addWidget(button)
 
         if type(error) is QTilesError:
             button = QPushButton(self.tr("Let us know"))
             button.pressed.connect(let_us_know)
-            widget.layout().addWidget(button)
+            item.layout().addWidget(button)

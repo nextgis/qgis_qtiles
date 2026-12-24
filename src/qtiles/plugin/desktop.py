@@ -23,101 +23,37 @@
 #
 # ******************************************************************************
 
-import sys
-from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from contextlib import ExitStack
+from typing import Optional
 
-from osgeo import gdal
-from qgis.core import Qgis, QgsApplication
 from qgis.gui import QgisInterface
 from qgis.PyQt.QtCore import (
-    QT_VERSION_STR,
     QCoreApplication,
-    QObject,
-    QSysInfo,
 )
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction, QMenu
-from qgis.utils import iface
 
 from qtiles import resources_rc  # noqa: F401
+from qtiles.features.export.presentation.dialog import QTilesDialog
 from qtiles.plugin.about import open_about
-from qtiles.core import utils
-from qtiles.core.constants import PACKAGE_NAME, PLUGIN_NAME
-from qtiles.core.logging import logger
-from qtiles.notifier.message_bar_notifier import MessageBarNotifier
-from qtiles.qtiles_interface import (
-    QTilesInterface,
-)
-from qtiles.qtilesdialog import QTilesDialog
-
-if TYPE_CHECKING:
-    from qtiles.notifier.notifier_interface import (
-        NotifierInterface,
-    )
-
-assert isinstance(iface, QgisInterface)
+from qtiles.plugin.identity import PLUGIN_NAME
+from qtiles.plugin.profiling import profiler
+from qtiles.ui_kit.icons.qgis import qgis_icon
 
 
-class QTiles(QTilesInterface):
-    """QGIS Plugin Implementation."""
+class QTilesDesktop:
+    """Own the desktop actions and the active export dialog."""
 
-    __notifier: Optional[MessageBarNotifier]
-
-    def __init__(self, parent: Optional[QObject] = None) -> None:
-        """Initialize the plugin instance.
-
-        :param parent: Optional parent QObject.
-        :type parent: Optional[QObject]
-        """
-        super().__init__(parent)
-        metadata_file = self.path / "metadata.txt"
-
-        logger.debug("<b>✓ Plugin created</b>")
-        logger.debug(f"<b>ⓘ OS:</b> {QSysInfo().prettyProductName()}")
-        logger.debug(f"<b>ⓘ Qt version:</b> {QT_VERSION_STR}")
-        logger.debug(f"<b>ⓘ QGIS version:</b> {Qgis.version()}")
-        logger.debug(f"<b>ⓘ Python version:</b> {sys.version}")
-        logger.debug(f"<b>ⓘ GDAL version:</b> {gdal.__version__}")
-        logger.debug(f"<b>ⓘ Plugin version:</b> {self.version}")
-        logger.debug(
-            f"<b>ⓘ Plugin path:</b> {self.path}"
-            + (
-                f" -> {metadata_file.resolve().parent}"
-                if metadata_file.is_symlink()
-                else ""
-            )
-        )
-
+    def __init__(self, iface: QgisInterface) -> None:
         self.iface = iface
-        self.qtiles_dialog = None
+        self.qtiles_dialog: Optional[QTilesDialog] = None
 
-        self.__notifier = None
-
-    @property
-    def notifier(self) -> "NotifierInterface":
-        """Return the notifier for displaying messages to the user.
-
-        :returns: Notifier interface instance.
-        :rtype: NotifierInterface
-        :raises AssertionError: If notifier is not initialized.
-        """
-        assert self.__notifier is not None, "Notifier is not initialized"
-        return self.__notifier
-
-    def _load(self) -> None:
-        """
-        Initialize the QTiles plugin GUI.
-        """
-        self._add_translator(
-            self.path / "i18n" / f"{PACKAGE_NAME}_{utils.locale()}.qm",
-        )
-        self.__notifier = MessageBarNotifier(self)
-
+    def start(self, gui: ExitStack) -> None:
         self.__action_run = QAction(
             PLUGIN_NAME,
             self.iface.mainWindow(),
         )
+        gui.callback(self.__action_run.deleteLater)
         self.__action_run.setIcon(QIcon(":/plugins/qtiles/icons/qtiles.svg"))
         self.__action_run.setWhatsThis(
             QCoreApplication.translate(
@@ -127,18 +63,19 @@ class QTiles(QTilesInterface):
         self.__action_run.triggered.connect(self.run)
 
         self.iface.registerMainWindowAction(self.__action_run, "Shift+T")
+        gui.callback(self.iface.unregisterMainWindowAction, self.__action_run)
 
         self.__action_about = QAction(
-            QCoreApplication.translate("QTiles", "About QTiles..."),
+            QCoreApplication.translate("QTiles", "About NextGIS QTiles…"),
             self.iface.mainWindow(),
         )
-        self.__action_about.setIcon(
-            QgsApplication.getThemeIcon("mActionPropertiesWidget.svg")
-        )
-        self.__action_about.setWhatsThis("About QTiles")
+        gui.callback(self.__action_about.deleteLater)
+        self.__action_about.setIcon(qgis_icon("mActionPropertiesWidget.svg"))
+        self.__action_about.setWhatsThis(self.__action_about.text())
         self.__action_about.triggered.connect(self.about)
 
         self.__qtiles_menu = QMenu(PLUGIN_NAME)
+        gui.callback(self.__qtiles_menu.deleteLater)
         self.__qtiles_menu.setIcon(QIcon(":/plugins/qtiles/icons/qtiles.svg"))
 
         self.__qtiles_menu.addAction(self.__action_run)
@@ -147,55 +84,42 @@ class QTiles(QTilesInterface):
         raster_menu = self.iface.rasterMenu()
         assert raster_menu is not None
         raster_menu.addMenu(self.__qtiles_menu)
+        gui.callback(raster_menu.removeAction, self.__qtiles_menu.menuAction())
 
-        self.__qtiles_toolbar = self.iface.addToolBar("QTiles Toolbar")
+        toolbar_title = QCoreApplication.translate(
+            "QTiles", "NextGIS QTiles Toolbar"
+        )
+        self.__qtiles_toolbar = self.iface.addToolBar(toolbar_title)
         assert self.__qtiles_toolbar is not None
-
+        gui.callback(self.__qtiles_toolbar.deleteLater)
+        gui.callback(self.__qtiles_toolbar.hide)
         self.__qtiles_toolbar.setObjectName("QTilesToolbar")
         self.__qtiles_toolbar.addAction(self.__action_run)
-        self.__qtiles_toolbar.setToolTip(
-            QCoreApplication.translate("QTiles", "QTiles Toolbar")
-        )
+        self.__qtiles_toolbar.setToolTip(toolbar_title)
 
         self.__show_help_action = QAction(
             QIcon(":/plugins/qtiles/icons/qtiles.svg"),
             PLUGIN_NAME,
         )
+        gui.callback(self.__show_help_action.deleteLater)
         self.__show_help_action.triggered.connect(self.about)
         self.__plugin_help_menu = self.iface.pluginHelpMenu()
         assert self.__plugin_help_menu is not None
         self.__plugin_help_menu.addAction(self.__show_help_action)
+        gui.callback(
+            self.__plugin_help_menu.removeAction, self.__show_help_action
+        )
+        gui.callback(self._close_dialog)
 
-    def _unload(self) -> None:
-        """
-        Unload the QTiles plugin interface.
-        """
-        self.iface.unregisterMainWindowAction(self.__action_run)
+    def _close_dialog(self) -> None:
+        if self.qtiles_dialog is not None:
+            self.qtiles_dialog.shutdown()
 
-        raster_menu = self.iface.rasterMenu()
-        assert raster_menu is not None
-
-        if self.__qtiles_menu is not None:
-            raster_menu.removeAction(self.__qtiles_menu.menuAction())
-            self.__qtiles_menu.deleteLater()
-            self.__qtiles_menu = None
-
-        assert self.__qtiles_toolbar is not None
-        self.__qtiles_toolbar.hide()
-        self.__qtiles_toolbar.deleteLater()
-
-        self.__action_run.deleteLater()
-
-        self.__action_about.deleteLater()
-
-        if self.__plugin_help_menu:
-            self.__plugin_help_menu.removeAction(self.__show_help_action)
-        self.__show_help_action.deleteLater()
-        self.__show_help_action = None
-
-        if self.__notifier is not None:
-            self.__notifier.deleteLater()
-            self.__notifier = None
+    def _dialog_finished(self) -> None:
+        dialog = self.qtiles_dialog
+        self.qtiles_dialog = None
+        if dialog is not None:
+            dialog.deleteLater()
 
     def run(self) -> None:
         """
@@ -206,10 +130,9 @@ class QTiles(QTilesInterface):
         :return: None
         """
         if self.qtiles_dialog is None:
-            self.qtiles_dialog = QTilesDialog(self.iface)
-            self.qtiles_dialog.finished.connect(
-                lambda _: setattr(self, "qtiles_dialog", None)
-            )
+            with profiler.profile("Create export dialog"):
+                self.qtiles_dialog = QTilesDialog(self.iface)
+            self.qtiles_dialog.finished.connect(self._dialog_finished)
             self.qtiles_dialog.show()
         else:
             self.qtiles_dialog.raise_()

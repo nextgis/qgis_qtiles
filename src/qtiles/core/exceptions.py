@@ -209,27 +209,6 @@ class QTilesWarning(QTilesExceptionInfoMixin, UserWarning):
         Exception.__init__(self, self._log_message)
 
 
-class QTilesReloadAfterUpdateWarning(QTilesWarning):
-    """Warning raised when the plugin structure has changed after an update.
-
-    This warning indicates that the plugin was successfully updated, but due to changes
-    in its structure, it may fail to load properly until QGIS is restarted.
-    """
-
-    def __init__(self) -> None:
-        """Initialize the warning."""
-        # fmt: off
-        super().__init__(
-            log_message="Plugin structure changed",
-            user_message=QgsApplication.translate(
-                "Exceptions",
-                "The plugin has been successfully updated. "
-                "To continue working, please restart QGIS."
-            ),
-        )
-        # fmt: on
-
-
 class QTilesUiLoadError(QTilesError):
     """Exception raised when loading a UI file fails.
 

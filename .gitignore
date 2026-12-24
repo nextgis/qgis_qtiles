@@ -225,3 +225,7 @@ ui_*.py
 
 # VS Code
 /.vscode
+/.opencode
+
+# qgsmith
+/.qgsmith

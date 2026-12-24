@@ -1,28 +1,62 @@
 [project]
 name = "qtiles"
-version = "2.1.0"
+version = "3.0.0"
 readme = "README.md"
 license = { file = "LICENSE" }
+authors = [{ name = "NextGIS", email = "info@nextgis.com" }]
+keywords = ["raster", "tiles"]
 
+[project.urls]
+Homepage = "https://github.com/nextgis/QTiles"
+Repository = "https://github.com/nextgis/QTiles"
+Issues = "https://github.com/nextgis/QTiles/issues"
+Documentation = "https://docs.nextgis.com/docs_ngqgis/source/qtiles.html"
+Video = "https://www.youtube.com/watch?v=vU4bGCh5khM"
 
-[tool.qgspb.package-data]
-"qtiles.icons" = ["qtiles.svg"]
+[dependency-groups]
+dev = [
+    "ruff",
+    "pre-commit",
+    "qgsmith==0.1.0",
+    "pytest>=9.0.3",
+    "pytest-qgsmith==0.1.0.dev2",
+]
 
-[tool.qgspb.forms]
-ui-files = ["src/qtiles/ui/*.ui"]
-compile = false
+[tool.qgsmith]
+display-name = "NextGIS QTiles"
+description = "Generate map tiles from a QGIS project"
+about = "Generates raster tiles from QGIS project for selected zoom levels and tile naming conventions (Slippy Map or TMS). Package tiles for NextGIS Mobile, GeoPaparazzi or MBTiles, or generate an HTML viewer with Leaflet or OpenLayers. Developed by NextGIS. Any feedback is welcome at https://nextgis.com/contact"
+changelog = { file = "CHANGELOG.txt" }
+requires-qgis = ">=3.32,<5"
+category = "Raster"
+icon = "assets/icons/qtiles.svg"
+experimental = false
+deprecated = false
+supports-qt6 = true
 
-[tool.qgspb.resources]
+[tool.qgsmith.urls.ru]
+Documentation = "https://docs.nextgis.ru/docs_ngqgis/source/qtiles.html"
+Video = "https://www.youtube.com/watch?v=Lk-i4Az0SEo"
+
+[tool.qgsmith.locales.ru]
+description = "Создавайте растровые тайлы из проекта QGIS"
+about = "Создаёт растровые тайлы из проекта QGIS для выбранных уровней масштабирования в схемах XYZ (Slippy Map) или TMS. Поддерживает наборы тайлов для NextGIS Mobile, GeoPaparazzi и MBTiles, а также HTML-просмотрщики на основе Leaflet или OpenLayers. Разработан NextGIS. Отзывы приветствуются на https://nextgis.com/contact"
+
+[tool.qgsmith.package-data]
+"qtiles" = ["*.ui"]
+"qtiles.ui_kit.icons.material.symbols" = ["*.svg"]
+
+[tool.qgsmith.resources]
 qrc-files = ["src/qtiles/resources.qrc"]
 target-suffix = "_rc"
 
-[tool.qgspb.translations]
+[tool.qgsmith.translations]
 ts-files = ["src/qtiles/i18n/*.ts"]
-no-obsolete = true
 
-
-[project.optional-dependencies]
-dev = ["ruff", "pre-commit"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--strict-markers --strict-config"
 
 [tool.pyright]
 include = ["src"]

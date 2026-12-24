@@ -1,7 +1,6 @@
-import configparser
+import re
 from dataclasses import dataclass
 from importlib import import_module
-from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Optional, Tuple
@@ -54,68 +53,88 @@ class WebPublication:
     def archive(self) -> Path:
         return Path(self.staging.name) / "tiles.zip"
 
+    def project_resource_id(
+        self, tileset_id: int, wms_id: Optional[int]
+    ) -> Optional[int]:
+        if not self.add_to_project:
+            return None
+        return wms_id if self.mode is ViewerMode.WMS else tileset_id
+
 
 def _connect_module(suffix: str) -> Any:
     return import_module(f"{_PACKAGE}.{suffix}")
 
 
-def resource_model() -> Any:
-    """Return the active Connect model or explain why publishing is unavailable."""
-    try:
-        spec = find_spec(_PACKAGE)
-    except (ImportError, ValueError):
-        spec = None
-    if spec is None:
-        raise WebExportUnavailable(
-            translate_web("Install NextGIS Connect 4 or newer.")
-        )
+@dataclass(frozen=True)
+class ConnectStatus:
+    """Current resource model or a localized explanation for the user."""
+
+    message: str = ""
+    model: Optional[QObject] = None
+
+
+def connection_status() -> ConnectStatus:
+    """Check the QGIS registry before accessing the Connect 4 resource API."""
     version = utils.pluginMetadata(_PACKAGE, "version")
-    if version == "__error__" and spec.origin:
-        metadata = configparser.ConfigParser(interpolation=None)
-        metadata.read(
-            Path(spec.origin).with_name("metadata.txt"), encoding="utf-8"
+    if version == "__error__" and _PACKAGE not in utils.available_plugins:
+        return ConnectStatus(
+            translate_web(
+                "Install NextGIS Connect 4.x to publish to NextGIS Web."
+            )
         )
-        version = metadata.get("general", "version", fallback="")
-    major = version.strip().lstrip("vV").split(".", 1)[0]
-    if not major.isdecimal() or int(major) < 4:
-        raise WebExportUnavailable(
-            translate_web("Update NextGIS Connect to version 4 or newer.")
+    match = re.match(r"^[vV]?(\d+)(?:\.|$)", (version or "").strip())
+    if match is None:
+        return ConnectStatus(
+            translate_web(
+                "Check the installed version of NextGIS Connect. QTiles requires Connect 4.x."
+            )
+        )
+    major = int(match[1])
+    if major >= 5:
+        return ConnectStatus(
+            translate_web(
+                "Update QTiles to publish with NextGIS Connect 5.0 or later."
+            )
+        )
+    if major < 4:
+        return ConnectStatus(
+            translate_web("Update NextGIS Connect to version 4.x.")
         )
     if not utils.isPluginLoaded(_PACKAGE):
-        raise WebExportUnavailable(
+        return ConnectStatus(
             translate_web("Enable the NextGIS Connect plugin.")
         )
+
+    unavailable = translate_web(
+        "NextGIS Connect is not ready. Check that the plugin started successfully."
+    )
     try:
-        interface = _connect_module(
-            "plugin.plugin_interface"
-        ).NgConnectInterface
-        model = interface.instance().resource_model
-        if not is_qobject_alive(model) or not callable(model._startJob):
-            raise AttributeError("Connect resource model is unavailable")
+        model = getattr(utils.plugins.get(_PACKAGE), "resource_model", None)
+        if not is_qobject_alive(model) or not callable(
+            getattr(model, "_startJob", None)
+        ):
+            return ConnectStatus(unavailable)
+        if not model.connection_id or not model.is_connected:
+            return ConnectStatus(
+                translate_web(
+                    "Configure and connect to a Web GIS in NextGIS Connect."
+                )
+            )
+        if not model.is_ngw_version_supported:
+            return ConnectStatus(
+                translate_web(
+                    "The connected Web GIS version is not supported by NextGIS Connect."
+                )
+            )
     except (
         ImportError,
         AttributeError,
         AssertionError,
         RuntimeError,
-    ) as error:
-        raise WebExportUnavailable(
-            translate_web(
-                "NextGIS Connect is not ready. Check that the plugin started successfully."
-            )
-        ) from error
-    if not model.connection_id or not model.is_connected:
-        raise WebExportUnavailable(
-            translate_web(
-                "Configure and connect to a Web GIS in NextGIS Connect."
-            )
-        )
-    if not model.is_ngw_version_supported:
-        raise WebExportUnavailable(
-            translate_web(
-                "The connected Web GIS version is not supported by NextGIS Connect."
-            )
-        )
-    return model
+        TypeError,
+    ):
+        return ConnectStatus(unavailable)
+    return ConnectStatus(model=model)
 
 
 def group_from_index(index: QModelIndex) -> Any:
@@ -141,14 +160,10 @@ def target_index(model: Any, target: WebTarget) -> QModelIndex:
     )
 
 
-def validate_target(target: WebTarget) -> QModelIndex:
-    """Validate the selection against the currently active Connect model."""
-    return target_index(resource_model(), target)
-
-
-def add_resource_to_project(target: WebTarget, resource_id: int) -> None:
+def add_resource_to_project(
+    model: Any, target: WebTarget, resource_id: int
+) -> None:
     """Import a published resource using Connect's native layer importer."""
-    model = resource_model()
     target_index(model, target)
     index = model.index_from_id(resource_id)
     if index is None or not index.isValid():
@@ -167,9 +182,10 @@ def add_resource_to_project(target: WebTarget, resource_id: int) -> None:
     import_indices([index])
 
 
-def start_publication(publication: WebPublication) -> Tuple[Any, Any]:
+def start_publication(
+    model: Any, publication: WebPublication
+) -> Tuple[Any, Any]:
     """Transfer staging ownership to a job in the Connect resource model."""
-    model = resource_model()
     index = target_index(model, publication.target)
     if model._isIndexLockedByJob(index):
         raise WebExportUnavailable(
@@ -192,13 +208,12 @@ def start_publication(publication: WebPublication) -> Tuple[Any, Any]:
             super().__init__()
             self._feedback = QgsFeedback()
             self.tileset_url: Optional[str] = None
+            self.project_resource_id: Optional[int] = None
             self.publication_url: Optional[str] = None
             self.service_url: Optional[str] = None
             self.publication_failed = False
             self.mode = publication.mode
-            self.project_target = (
-                publication.target if publication.add_to_project else None
-            )
+            self.project_target = publication.target
 
         def _upload_progress(
             self, total: int, done: int, percent: Optional[float] = None
@@ -272,7 +287,7 @@ def start_publication(publication: WebPublication) -> Tuple[Any, Any]:
                 response["id"], feedback=self._feedback
             )
 
-        def _publish_additional_result(self, tileset: Any) -> None:
+        def _publish_additional_result(self, tileset: Any) -> Optional[int]:
             if self.mode is ViewerMode.TMS:
                 server_url = tileset.connection.server_url.rstrip("/")
                 self.service_url = (
@@ -287,6 +302,8 @@ def start_publication(publication: WebPublication) -> Tuple[Any, Any]:
                 service = self._create_wms(tileset)
                 self.putAddedResourceToResult(service, is_main=True)
                 self.service_url = f"{service.get_absolute_api_url()}/wms"
+                return service.resource_id
+            return None
 
         def _do(self) -> None:
             try:
@@ -309,14 +326,18 @@ def start_publication(publication: WebPublication) -> Tuple[Any, Any]:
                     # The WMS service itself has no layer preview.
                     self.publication_url = tileset.preview_url
                 self.putAddedResourceToResult(tileset, is_main=True)
+                wms_id = None
                 if self.mode.is_web_publication:
                     try:
                         self._raise_if_canceled()
-                        self._publish_additional_result(tileset)
+                        wms_id = self._publish_additional_result(tileset)
                     except Exception as error:
                         self.publication_failed = True
                         if not self._is_canceled():
                             self.warningOccurred.emit(error)
+                self.project_resource_id = publication.project_resource_id(
+                    tileset.resource_id, wms_id
+                )
             finally:
                 publication.staging.cleanup()
 

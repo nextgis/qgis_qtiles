@@ -934,23 +934,24 @@ class QTilesDialog(QDialog, FORM_CLASS):
         ):
             self._set_web_group(None)
 
-    def _check_web_connection(self) -> bool:
+    def _web_model(self) -> Optional[QObject]:
         self._forget_invalid_web_group()
-        try:
-            connect.resource_model()
-        except connect.WebExportUnavailable as error:
+        status = connect.connection_status()
+        if status.model is None:
             self._set_web_group(None)
-            self._show_input_message("web", str(error))
-            return False
+            self._dismiss_input_message("web_group")
+            self._show_input_message("web", status.message)
+            return None
         self._dismiss_input_message("web")
-        return True
+        return status.model
 
     @pyqtSlot()
     def _choose_web_group(self) -> None:
-        if not self._check_web_connection():
+        model = self._web_model()
+        if model is None:
             return
         try:
-            target = select_group(self, self._web_target)
+            target = select_group(self, model, self._web_target)
         except connect.WebExportUnavailable as error:
             self._show_input_message("web", str(error))
             return
@@ -959,7 +960,8 @@ class QTilesDialog(QDialog, FORM_CLASS):
             self._dismiss_input_message("web_group")
 
     def _check_web_target(self) -> bool:
-        if not self._check_web_connection():
+        model = self._web_model()
+        if model is None:
             return False
         if self._web_target is None:
             self._show_input_message(
@@ -968,7 +970,7 @@ class QTilesDialog(QDialog, FORM_CLASS):
             )
             return False
         try:
-            connect.validate_target(self._web_target)
+            connect.target_index(model, self._web_target)
         except connect.WebExportUnavailable as error:
             self._set_web_group(None)
             self._show_input_message("web_group", str(error))
@@ -1322,9 +1324,14 @@ class QTilesDialog(QDialog, FORM_CLASS):
     def _submit_web_publication(self) -> None:
         publication = self._web_publication
         assert publication is not None
+        model = self._web_model()
+        if model is None:
+            self._discard_web_staging()
+            self.restoreGui()
+            return
         try:
             self._web_job, self._web_worker = connect.start_publication(
-                publication
+                model, publication
             )
         except connect.WebExportUnavailable as error:
             self._discard_web_staging()
@@ -1395,62 +1402,19 @@ class QTilesDialog(QDialog, FORM_CLASS):
         self._web_worker = None
         self.notifier.dismiss_all()
         if worker.tileset_url:
-            url = worker.publication_url or worker.tileset_url
-            button = QPushButton(
-                self.tr("Open preview")
-                if worker.mode in (ViewerMode.TMS, ViewerMode.WMS)
-                else self.tr("Open in browser")
+            message, level = self._publication_message(
+                worker.mode, worker.publication_failed
             )
-            button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(url)))
-            widgets: List[QWidget] = [button]
-            if worker.publication_failed:
-                message = {
-                    ViewerMode.WEBMAP: self.tr(
-                        "The tileset was published, but the web map was not created."
-                    ),
-                    ViewerMode.WMS: self.tr(
-                        "The tileset was published, but the WMS service was not created."
-                    ),
-                    ViewerMode.TMS: self.tr(
-                        "The tileset was published, but the TMS URL is unavailable."
-                    ),
-                }[worker.mode]
-                level = Qgis.MessageLevel.Warning
-            else:
-                message = {
-                    ViewerMode.WEBMAP: self.tr(
-                        "The tileset and web map were published."
-                    ),
-                    ViewerMode.WMS: self.tr(
-                        "The tileset and WMS service were published."
-                    ),
-                    ViewerMode.TMS: self.tr(
-                        "The tileset was published. Its TMS (XYZ) URL is ready to copy."
-                    ),
-                }.get(
-                    worker.mode,
-                    self.tr("The tileset was published to NextGIS Web."),
-                )
-                level = Qgis.MessageLevel.Success
-            if worker.service_url:
-                service_url = worker.service_url
-                copy_button = QPushButton(
-                    self.tr("Copy WMS URL")
-                    if worker.mode is ViewerMode.WMS
-                    else self.tr("Copy TMS URL")
-                )
-                copy_button.setToolTip(service_url)
-                copy_button.clicked.connect(
-                    lambda: QApplication.clipboard().setText(service_url)
-                )
-                widgets.append(copy_button)
+            widgets = self._publication_actions(
+                worker.mode,
+                worker.publication_url or worker.tileset_url,
+                worker.service_url,
+            )
             self.notifier.display_message(
                 message, level=level, widgets=widgets
             )
             if (
-                worker.project_target is not None
-                and worker.service_url
-                and not worker.publication_failed
+                worker.project_resource_id is not None
                 and not self._web_cancel_requested
                 and not self._project_reset_pending
             ):
@@ -1458,7 +1422,7 @@ class QTilesDialog(QDialog, FORM_CLASS):
                 # before asking it to import the newly published resource.
                 self._web_project_import = (
                     worker.project_target,
-                    worker.result.main_resource_id,
+                    worker.project_resource_id,
                 )
                 self._web_project_import_timer.start(0)
         else:
@@ -1474,14 +1438,79 @@ class QTilesDialog(QDialog, FORM_CLASS):
             )
         self.restoreGui()
 
+    def _publication_message(
+        self, mode: ViewerMode, failed: bool
+    ) -> Tuple[str, Qgis.MessageLevel]:
+        if failed:
+            message = {
+                ViewerMode.WEBMAP: self.tr(
+                    "The tileset was published, but the web map was not created."
+                ),
+                ViewerMode.WMS: self.tr(
+                    "The tileset was published, but the WMS service was not created."
+                ),
+                ViewerMode.TMS: self.tr(
+                    "The tileset was published, but the TMS URL is unavailable."
+                ),
+            }[mode]
+            return message, Qgis.MessageLevel.Warning
+        else:
+            message = {
+                ViewerMode.WEBMAP: self.tr(
+                    "The tileset and web map were published."
+                ),
+                ViewerMode.WMS: self.tr(
+                    "The tileset and WMS service were published."
+                ),
+                ViewerMode.TMS: self.tr(
+                    "The tileset was published. Its TMS (XYZ) URL is ready to copy."
+                ),
+            }.get(
+                mode,
+                self.tr("The tileset was published to NextGIS Web."),
+            )
+            return message, Qgis.MessageLevel.Success
+
+    def _publication_actions(
+        self,
+        mode: ViewerMode,
+        publication_url: str,
+        service_url: Optional[str],
+    ) -> List[QWidget]:
+        button = QPushButton(
+            self.tr("Open preview")
+            if mode in (ViewerMode.TMS, ViewerMode.WMS)
+            else self.tr("Open in browser")
+        )
+        button.clicked.connect(
+            lambda: QDesktopServices.openUrl(QUrl(publication_url))
+        )
+        widgets: List[QWidget] = [button]
+        if service_url:
+            copy_button = QPushButton(
+                self.tr("Copy WMS URL")
+                if mode is ViewerMode.WMS
+                else self.tr("Copy TMS URL")
+            )
+            copy_button.setToolTip(service_url)
+            copy_button.clicked.connect(
+                lambda: QApplication.clipboard().setText(service_url)
+            )
+            widgets.append(copy_button)
+        return widgets
+
     @pyqtSlot()
     def _import_web_resource(self) -> None:
         request = self._web_project_import
         self._web_project_import = None
         if request is None:
             return
+        status = connect.connection_status()
+        if status.model is None:
+            self._show_input_message("web", status.message)
+            return
         try:
-            connect.add_resource_to_project(*request)
+            connect.add_resource_to_project(status.model, *request)
         except Exception as error:
             logger.warning(
                 "Could not hand the published resource to NextGIS Connect: %s",
@@ -1601,7 +1630,7 @@ class QTilesDialog(QDialog, FORM_CLASS):
 
         self._apply_output_mode(writer_mode)
         if writer_mode is TilesWriterMode.WEB:
-            self._check_web_connection()
+            self._web_model()
         self._update_grid_status()
 
     def _apply_output_mode(
@@ -2001,17 +2030,14 @@ class QTilesDialog(QDialog, FORM_CLASS):
             self._can_add_to_project = False
             tooltip = ""
         elif writer_mode is TilesWriterMode.WEB:
-            self._can_add_to_project = self._web_publication_mode in (
-                ViewerMode.TMS,
-                ViewerMode.WMS,
-            )
+            self._can_add_to_project = True
             tooltip = (
                 self.tr(
                     "Add the published service to the project through NextGIS Connect."
                 )
-                if self._can_add_to_project
+                if self._web_publication_mode is ViewerMode.WMS
                 else self.tr(
-                    "Choose TMS or WMS in Publication to add the result to the project."
+                    "Add the published tileset to the project as an XYZ layer through NextGIS Connect."
                 )
             )
         else:

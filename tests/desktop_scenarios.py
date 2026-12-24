@@ -91,6 +91,213 @@ def reload_plugin(iface, expected_path, output):
         assert logger.handlers == handlers
 
 
+def sandbox_publication(iface, group_id=None, name=None):
+    from time import monotonic
+    from uuid import uuid4
+
+    from qgis import utils
+    from qgis.PyQt.QtCore import QModelIndex
+    from qgis.PyQt.QtTest import QTest
+    from qgis.PyQt.QtWidgets import QApplication
+
+    clipboard = QApplication.clipboard()
+    if (
+        clipboard.mimeData() is None
+        and QApplication.platformName() == "offscreen"
+    ):
+        clipboard.setText("")
+
+    def wait(predicate, description):
+        deadline = monotonic() + 60
+        while not predicate():
+            assert monotonic() < deadline, (description, errors, stages)
+            QTest.qWait(20)
+
+    for package in ("nextgis_connect", "qtiles"):
+        assert utils.loadPlugin(package), package
+        assert utils.startPlugin(package), package
+
+    from nextgis_connect.legacy.ngw.qgis.qgis_ngw_connection import (
+        NgwConnection,
+        NgwConnectionsManager,
+        QgsNgwConnection,
+    )
+
+    from qtiles.features.export.infrastructure import connect
+
+    server = "https://sandbox.nextgis.com"
+    connection = NgwConnection(str(uuid4()), "Sandbox", server, None)
+    manager = NgwConnectionsManager()
+    manager.upsert(connection)
+    manager.save()
+    model = utils.plugins["nextgis_connect"].resource_model
+    errors = []
+    stages = []
+    model.errorOccurred.connect(lambda *args: errors.append(str(args[2])))
+    model.resetModel(QgsNgwConnection(connection))
+    status = connect.connection_status()
+    assert status.model is model, (status.message, errors)
+    root = QModelIndex()
+    if model.canFetchMore(root):
+        model.fetchMore(root)
+    wait(lambda: not model.jobs, "root")
+    assert model.rowCount() == 1, errors
+    from tempfile import TemporaryDirectory
+
+    import requests
+    from qgis.core import QgsProject
+    from qgis.PyQt.QtCore import QPersistentModelIndex
+    from qgis.PyQt.QtGui import QColor, QImage
+
+    from qtiles.features.export.domain.formats import ViewerMode
+    from qtiles.features.export.infrastructure.writers.zip_tiles_writer import (
+        ZipTilesWriter,
+    )
+    from qtiles.features.tile_grid.domain.tile import Tile
+
+    parent = model.index(0, 0)
+    if model.canFetchMore(parent):
+        model.fetchMore(parent)
+    wait(lambda: not model.jobs, "children")
+    assert model.rowCount(parent) > 0, errors
+    if group_id is None:
+        return
+    index = model.index_from_id(group_id)
+    assert index and index.isValid(), errors
+    target = connect.WebTarget(
+        QPersistentModelIndex(index), model.connection_id
+    )
+    staging = TemporaryDirectory()
+    with staging:
+        publication = connect.WebPublication(
+            target, name, (-180, -85, 180, 85), ViewerMode.WMS, staging
+        )
+        writer = ZipTilesWriter(output_path=publication.archive, root_dir=name)
+        color = QColor("#176fc1")
+        image = QImage(256, 256, QImage.Format.Format_RGB32)
+        image.fill(color)
+        writer.write_tile(Tile(0, 0, 0), image, "PNG", -1)
+        writer.finalize()
+        job, worker = connect.start_publication(model, publication)
+        job.statusChanged.connect(stages.append)
+        job.finished.connect(lambda: stages.append("finished"))
+        wait(lambda: "finished" in stages or errors, "publication")
+        assert not errors, (errors, stages)
+        assert worker.tileset_url and worker.service_url, errors
+        tileset_id = int(worker.tileset_url.rstrip("/").split("/")[-1])
+        assert worker.service_url.startswith(server + "/")
+        from nextgis_connect.legacy.ngw.core.ngw_webmap import (
+            NGWWebMap,
+            NGWWebMapLayer,
+        )
+
+        layer = NGWWebMapLayer(
+            tileset_id, name, is_visible=True, transparency=None, legend=None
+        )
+        webmap = NGWWebMap.create_in_group(
+            name + " — Web map",
+            connect.group_from_index(index),
+            [layer.toDict()],
+            bbox=publication.bounds,
+        )
+        assert webmap.resource_id > 0
+        for url in (
+            f"{server}/api/component/render/tile?resource={tileset_id}&z=0&x=0&y=0",
+            worker.service_url
+            + f"?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ngw_id_{tileset_id}&STYLES=&SRS=EPSG:3857&BBOX=-20037508,-20037508,20037508,20037508&WIDTH=256&HEIGHT=256&FORMAT=image/png",
+        ):
+            reply = requests.get(url, timeout=15)
+            reply.raise_for_status()
+            result = QImage.fromData(reply.content)
+            assert (
+                result.width() == result.height() == 256
+                and result.pixelColor(128, 128) == color
+            ), url
+        project = QgsProject.instance()
+        try:
+            connect.add_resource_to_project(model, target, tileset_id)
+            wait(
+                lambda: any(
+                    layer.isValid() and layer.name() == name
+                    for layer in project.mapLayers().values()
+                ),
+                "import",
+            )
+        finally:
+            project.clear()
+            assert not project.isDirty()
+
+
+def connect_availability(iface):
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from qgis import utils
+    from qgis.core import QgsProject, QgsVectorLayer
+    from qgis.PyQt.QtWidgets import QApplication, QLabel, QToolBar
+
+    project = QgsProject.instance()
+    project.addMapLayer(
+        QgsVectorLayer("Point?crs=EPSG:4326", "Source", "memory")
+    )
+    assert utils.loadPlugin("qtiles")
+    assert utils.startPlugin("qtiles")
+    try:
+        from qtiles.features.export.domain.formats import TilesWriterMode
+        from qtiles.features.export.infrastructure import connect
+
+        toolbar = iface.mainWindow().findChild(QToolBar, "QTilesToolbar")
+        toolbar.actions()[0].trigger()
+        dialog = next(
+            w
+            for w in QApplication.topLevelWidgets()
+            if w.objectName() == "qtiles_main_window" and w.isVisible()
+        )
+        QApplication.processEvents()
+        combo = dialog.output_format_combo_box
+        web = combo.findData(TilesWriterMode.WEB)
+        local = combo.findData(TilesWriterMode.DIR)
+        assert web >= 0 and local >= 0
+        registry = SimpleNamespace(
+            available_plugins=[], isPluginLoaded=lambda name: False
+        )
+        with patch.object(connect, "utils", registry):
+            from qtiles.features.export.domain.formats import ViewerMode
+
+            registry.pluginMetadata = lambda name, key: "__error__"
+            combo.setCurrentIndex(web)
+            publication = dialog.viewer_combo_box
+            for mode in (
+                ViewerMode.NONE,
+                ViewerMode.WEBMAP,
+                ViewerMode.TMS,
+                ViewerMode.WMS,
+            ):
+                publication.setCurrentIndex(publication.findData(mode))
+                assert publication.currentData() == mode
+                assert dialog.add_to_project_checkbox.isEnabled(), mode
+                assert ("XYZ" in dialog.add_to_project_checkbox.toolTip()) == (
+                    mode is not ViewerMode.WMS
+                )
+            combo.setCurrentIndex(local)
+            for version in ("__error__", "4.2.4", "5.0.0"):
+                registry.pluginMetadata = lambda name, key: version
+                combo.setCurrentIndex(web)
+                dialog.web_browse_button.click()
+                items = dialog.message_bar.items()
+                assert len(items) == 1
+                message = connect.connection_status().message
+                assert any(
+                    message in label.text()
+                    for label in items[0].findChildren(QLabel)
+                )
+                combo.setCurrentIndex(local)
+                assert not dialog.message_bar.items()
+    finally:
+        project.clear()
+        assert utils.unloadPlugin("qtiles")
+
+
 def unload_during_export(iface, output):
     from pathlib import Path
     from unittest.mock import Mock, patch

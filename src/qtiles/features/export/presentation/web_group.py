@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, Optional
 
 from qgis.PyQt.QtCore import (
     QModelIndex,
@@ -17,7 +17,6 @@ from qtiles.features.export.infrastructure.connect import (
     WebExportUnavailable,
     WebTarget,
     group_from_index,
-    resource_model,
     target_index,
     translate_web,
 )
@@ -34,10 +33,9 @@ class _GroupsModel(QSortFilterProxyModel):
 
 
 def select_group(
-    parent: QWidget, current: Optional[WebTarget]
+    parent: QWidget, model: Any, current: Optional[WebTarget]
 ) -> Optional[WebTarget]:
     """Choose a resource group using the live Connect tree and lazy loading."""
-    model = resource_model()
     connection_id = model.connection_id
     dialog = QDialog(parent)
     dialog.setWindowTitle(translate_web("Choose a resource group"))

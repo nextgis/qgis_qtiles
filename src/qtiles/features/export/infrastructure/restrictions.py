@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from html import escape
 from typing import List, Tuple
 
 from qgis.core import QgsMapLayer
@@ -95,7 +96,9 @@ class OpenStreetMapRestriction(LayerRestriction):
         if not osm_layers:
             return False, "", []
 
-        layers_list_html = "<br>".join(layer.name() for layer in osm_layers)
+        layers_list_html = "<br>".join(
+            escape(layer.name()) for layer in osm_layers
+        )
         message = f"""
         <p>{
             QCoreApplication.translate(

@@ -111,6 +111,11 @@ _TRANSLATIONS: Dict[str, Dict[str, str]] = {
     },
     "Join the community": {
         "en": "Join the community",
+        "es": "Únete a la comunidad",
+        "fr": "Rejoindre la communauté",
+        "it": "Unisciti alla comunità",
+        "ja": "コミュニティに参加",
+        "pt": "Participe da comunidade",
         "ru": "Сообщество",
     },
     "License": {
@@ -124,6 +129,11 @@ _TRANSLATIONS: Dict[str, Dict[str, str]] = {
     },
     "License page": {
         "en": "License page",
+        "es": "Página de la licencia",
+        "fr": "Page de la licence",
+        "it": "Pagina della licenza",
+        "ja": "ライセンスのページ",
+        "pt": "Página da licença",
         "ru": "Страница лицензии",
     },
     "Other helpful services by NextGIS": {
@@ -146,6 +156,11 @@ _TRANSLATIONS: Dict[str, Dict[str, str]] = {
     },
     "Project page": {
         "en": "Project page",
+        "es": "Página del proyecto",
+        "fr": "Page du projet",
+        "it": "Pagina del progetto",
+        "ja": "プロジェクトのページ",
+        "pt": "Página do projeto",
         "ru": "Страница проекта",
     },
     "User Guide": {

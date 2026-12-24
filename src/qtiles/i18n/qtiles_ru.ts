@@ -9,8 +9,10 @@
 </context>
 <context>
     <name>WebExport</name>
-    <message><source>Install NextGIS Connect 4 or newer.</source><translation>Установите NextGIS Connect версии 4 или новее.</translation></message>
-    <message><source>Update NextGIS Connect to version 4 or newer.</source><translation>Обновите NextGIS Connect до версии 4 или новее.</translation></message>
+    <message><source>Install NextGIS Connect 4.x to publish to NextGIS Web.</source><translation>Для публикации в NextGIS Web установите NextGIS Connect версии 4.x.</translation></message>
+    <message><source>Update NextGIS Connect to version 4.x.</source><translation>Обновите NextGIS Connect до версии 4.x.</translation></message>
+    <message><source>Update QTiles to publish with NextGIS Connect 5.0 or later.</source><translation>Для публикации через NextGIS Connect версии 5.0 или новее обновите QTiles.</translation></message>
+    <message><source>Check the installed version of NextGIS Connect. QTiles requires Connect 4.x.</source><translation>Проверьте версию установленного NextGIS Connect. Для QTiles требуется Connect версии 4.x.</translation></message>
     <message><source>Enable the NextGIS Connect plugin.</source><translation>Включите плагин NextGIS Connect.</translation></message>
     <message><source>NextGIS Connect is not ready. Check that the plugin started successfully.</source><translation>NextGIS Connect недоступен. Проверьте, что плагин запустился без ошибок.</translation></message>
     <message><source>Configure and connect to a Web GIS in NextGIS Connect.</source><translation>Настройте подключение к Веб ГИС в NextGIS Connect и подключитесь к ней.</translation></message>
@@ -67,14 +69,6 @@
     <message><source>Save to</source><translation>Сохранить в</translation></message>
     <message><source>Export estimate</source><translation>Оценка экспорта</translation></message>
     <message>
-        <source>Zoom levels</source>
-        <translation>Уровни зума</translation>
-    </message>
-    <message>
-        <source>Drag the handles to select the minimum and maximum zoom levels.</source>
-        <translation>Перемещайте ползунки для выбора минимального и максимального уровней зума.</translation>
-    </message>
-    <message>
         <source>Clip tiles to extent</source>
         <translation>Обрезать тайлы по охвату</translation>
     </message>
@@ -99,21 +93,8 @@
         <translation>Показать координаты тайлов</translation>
     </message>
     <message>
-        <source>Cancel grid calculation</source>
-        <translation>Отменить расчёт сетки</translation>
-    </message>
-    <message>
-        <source>Show extent and tile grid</source>
-        <translation>Показывать охват и сетку тайлов</translation>
-    </message>
-    <message>
         <source>Select an extent to estimate the tile count.</source>
         <translation>Укажите охват, чтобы рассчитать число тайлов.</translation>
-    </message>
-    <message>
-        <location filename="../features/export/presentation/qtilesdialogbase.ui" line="146"/>
-        <source>Output</source>
-        <translation>Результат</translation>
     </message>
     <message>
         <location filename="../features/export/presentation/qtilesdialogbase.ui" line="252"/>
@@ -124,16 +105,6 @@
         <location filename="../features/export/presentation/qtilesdialogbase.ui" line="53"/>
         <source>Tile levels</source>
         <translation>Уровни тайлов</translation>
-    </message>
-    <message>
-        <location filename="../features/export/presentation/qtilesdialogbase.ui" line="341"/>
-        <source>Minimum zoom</source>
-        <translation>Минимальный масштаб</translation>
-    </message>
-    <message>
-        <location filename="../features/export/presentation/qtilesdialogbase.ui" line="381"/>
-        <source>Maximum zoom</source>
-        <translation>Максимальный масштаб</translation>
     </message>
     <message>
         <location filename="../features/export/presentation/qtilesdialogbase.ui" line="115"/>
@@ -172,11 +143,6 @@
         <translation>Максимум тайлов по каждой стороне блока. При значении 1 тайлы отрисовываются отдельно. Для крупных тайлов блок может быть меньше.</translation>
     </message>
     <message>
-        <location filename="../features/export/presentation/qtilesdialogbase.ui" line="218"/>
-        <source>Path</source>
-        <translation>Путь</translation>
-    </message>
-    <message>
         <location filename="../features/export/presentation/qtilesdialogbase.ui" line="419"/>
         <source>Tile Parameters</source>
         <translation>Параметры тайлов</translation>
@@ -195,11 +161,6 @@
         <location filename="../features/export/presentation/qtilesdialogbase.ui" line="537"/>
         <source>Tile size</source>
         <translation>Размер тайла</translation>
-    </message>
-    <message>
-        <location filename="../features/export/presentation/qtilesdialogbase.ui" line="556"/>
-        <source> px</source>
-        <translation> пикс.</translation>
     </message>
     <message>
         <location filename="../features/export/presentation/qtilesdialogbase.ui" line="578"/>
@@ -267,11 +228,6 @@
     <message>
         <source>Create an HTML map for tiles saved to a folder.</source>
         <translation>Создать HTML-карту для тайлов, сохранённых в папку.</translation>
-    </message>
-    <message>
-        <location filename="../features/export/presentation/qtilesdialogbase.ui" line="819"/>
-        <source>About plugin…</source>
-        <translation>О плагине…</translation>
     </message>
 </context>
 <context>
@@ -459,6 +415,7 @@
 </context>
 <context>
     <name>QTilesDialog</name>
+    <message><source>Create an HTML map for tiles saved to a folder.</source><translation>Создать HTML-карту для тайлов, сохранённых в папку.</translation></message>
     <message><source>Web map</source><translation>Веб-карта</translation></message>
     <message><source>Also create</source><translation>Также создать</translation></message>
     <message><source>Engine</source><translation>Движок</translation></message>
@@ -478,7 +435,7 @@
     <message><source>Copy WMS URL</source><translation>Копировать URL WMS</translation></message>
     <message><source>The resource was published but could not be added to the project through NextGIS Connect.</source><translation>Ресурс опубликован, но добавить его в проект через NextGIS Connect не удалось.</translation></message>
     <message><source>Add the published service to the project through NextGIS Connect.</source><translation>Добавить опубликованный сервис в проект через NextGIS Connect.</translation></message>
-    <message><source>Choose TMS or WMS in Publication to add the result to the project.</source><translation>Чтобы добавить результат в проект, выберите TMS или WMS в разделе «Публикация».</translation></message>
+    <message><source>Add the published tileset to the project as an XYZ layer through NextGIS Connect.</source><translation>Добавить опубликованный набор тайлов в проект как слой XYZ через NextGIS Connect.</translation></message>
     <message><source>The tileset was published, but the web map was not created.</source><translation>Набор тайлов опубликован, но веб-карта не создана.</translation></message>
     <message><source>The tileset was published, but the WMS service was not created.</source><translation>Набор тайлов опубликован, но сервис WMS не создан.</translation></message>
     <message><source>The tileset was published, but the TMS URL is unavailable.</source><translation>Набор тайлов опубликован, но ссылка TMS недоступна.</translation></message>
@@ -498,16 +455,8 @@
     <message><source>Tileset</source><translation>Набор тайлов</translation></message>
     <message><source>Create tileset</source><translation>Создать набор</translation></message>
     <message>
-        <source>Preview: {count} tiles; zoom levels ready: {ready}/{total}</source>
-        <translation>Предпросмотр: {count} тайлов; готово уровней: {ready}/{total}</translation>
-    </message>
-    <message>
         <source>Select an extent to estimate the tile count.</source>
         <translation>Укажите охват, чтобы рассчитать число тайлов.</translation>
-    </message>
-    <message>
-        <source>Calculating tile grid… {progress}%</source>
-        <translation>Расчёт сетки тайлов… {progress}%</translation>
     </message>
     <message>
         <source>Estimated export tiles: {count}</source>
@@ -535,11 +484,6 @@
         <location filename="../features/export/presentation/dialog.py" line="458"/>
         <source>Confirmation</source>
         <translation>Подтверждение</translation>
-    </message>
-    <message>
-        <location filename="../features/export/presentation/dialog.py" line="579"/>
-        <source>Run</source>
-        <translation>Запустить</translation>
     </message>
     <message>
         <location filename="../features/export/presentation/dialog.py" line="172"/>
@@ -687,17 +631,6 @@ Are you sure you want to continue?</source>
         <translation>Выходной путь уже существует</translation>
     </message>
     <message>
-        <location filename="../features/export/presentation/dialog.py" line="859"/>
-        <source>Failed to overwrite {desc}:
-{path}
-
-Error: {err}</source>
-        <translation>Не удалось перезаписать {desc}:
-{path}
-
-Ошибка: {err}</translation>
-    </message>
-    <message>
         <location filename="../features/export/presentation/dialog.py" line="881"/>
         <source>Tileset name cannot be empty. Please specify a name.</source>
         <translation>Имя набора тайлов не может быть пустым. Пожалуйста, укажите имя.</translation>
@@ -736,17 +669,6 @@ Error: {err}</source>
         <location filename="../features/export/presentation/dialog.py" line="969"/>
         <source>NextGIS Mobile archive (.ngrc)</source>
         <translation>Архив NextGIS Mobile (.ngrc)</translation>
-    </message>
-    <message>
-        <location filename="../features/export/presentation/dialog.py" line="1039"/>
-        <source>Failed to remove incomplete tileset:
-{path}
-
-Error: {error}</source>
-        <translation>Не удалось удалить неполный набор тайлов:
-{path}
-
-Ошибка: {error}</translation>
     </message>
     <message>
         <location filename="../features/export/presentation/dialog.py" line="302"/>
@@ -802,22 +724,6 @@ Error: {error}</source>
     <message>
         <source>Failed to calculate tile ranges. Check the extent and layer CRS.</source>
         <translation>Не удалось рассчитать диапазоны тайлов. Проверьте охват и системы координат слоёв.</translation>
-    </message>
-    <message>
-        <source>The extent covers approximately {count} candidate tiles before layer filtering. Building the grid may take a long time and use a lot of memory. You can cancel the calculation.</source>
-        <translation>Охват содержит примерно {count} потенциальных тайлов до фильтрации по слоям. Построение сетки может занять много времени и потребовать большой объём памяти. Расчёт можно отменить.</translation>
-    </message>
-    <message>
-        <source>Failed to build the tile grid. Check the extent and layer CRS.</source>
-        <translation>Не удалось построить сетку тайлов. Проверьте охват и системы координат слоёв.</translation>
-    </message>
-    <message>
-        <source>Tile grid calculation was cancelled.</source>
-        <translation>Расчёт сетки тайлов отменён.</translation>
-    </message>
-    <message>
-        <source>Zoom {zoom}</source>
-        <translation>Масштаб {zoom}</translation>
     </message>
 </context>
 <context>
@@ -885,5 +791,21 @@ Error: {error}</source>
         <source>Could not write the viewer resource to &apos;{path}&apos;.</source>
         <translation>Не удалось сохранить ресурс просмотрщика в «{path}».</translation>
     </message>
+</context>
+<context>
+    <name>SizeUnits</name>
+    <message><source>KiB</source><translation>КиБ</translation></message>
+    <message><source>MiB</source><translation>МиБ</translation></message>
+    <message><source>GiB</source><translation>ГиБ</translation></message>
+    <message><source>TiB</source><translation>ТиБ</translation></message>
+</context>
+<context>
+    <name>LayerRestriction</name>
+    <message>
+        <source>The following OpenStreetMap layers were skipped because the operation would lead to bulk downloading, which is prohibited by the &lt;a href='https://operations.osmfoundation.org/policies/tiles/'&gt;OpenStreetMap Foundation Tile Usage Policy&lt;/a&gt;:</source>
+        <translation>Следующие слои OpenStreetMap пропущены, поскольку массовая загрузка тайлов запрещена &lt;a href='https://operations.osmfoundation.org/policies/tiles/'&gt;правилами OpenStreetMap Foundation&lt;/a&gt;:</translation>
+    </message>
+    <message><source>There are no layers remaining for tiling. The operation has been cancelled.</source><translation>Не осталось слоёв для создания тайлов. Операция отменена.</translation></message>
+    <message><source>To avoid this restriction, try reducing the maximum zoom level in the settings or increasing the zoom level in the map extent before running operation.</source><translation>Попробуйте уменьшить максимальный уровень масштаба в настройках или сократить охват карты перед запуском экспорта.</translation></message>
 </context>
 </TS>

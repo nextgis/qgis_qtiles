@@ -1,9 +1,7 @@
 from math import log2
 from typing import Optional
 
-from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import pyqtSignal
-from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (
     QAction,
     QHBoxLayout,
@@ -14,7 +12,9 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.utils import iface
 
-from qtiles.menu_indicator_button import MenuIndicatorButton
+from qtiles.features.tile_grid.domain.inventory import MAX_SELECTABLE_ZOOM
+from qtiles.ui_kit.controls.menu_indicator_button import MenuIndicatorButton
+from qtiles.ui_kit.icons.qgis import qgis_icon
 
 
 class ZoomLevelSpinBox(QWidget):
@@ -25,7 +25,7 @@ class ZoomLevelSpinBox(QWidget):
     value_changed = pyqtSignal(int)
 
     MIN_ZOOM_LEVEL = 0
-    MAX_ZOOM_LEVEL = 20
+    MAX_ZOOM_LEVEL = MAX_SELECTABLE_ZOOM
     ZOMM_LEVEL_1_SCALE = 591658688
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
@@ -45,8 +45,9 @@ class ZoomLevelSpinBox(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
 
         self._zoom_level_spinbox = QSpinBox(self)
-        self._zoom_level_spinbox.setMinimum(0)
-        self._zoom_level_spinbox.setMaximum(20)
+        self._zoom_level_spinbox.setRange(
+            self.MIN_ZOOM_LEVEL, self.MAX_ZOOM_LEVEL
+        )
         self._zoom_level_spinbox.setValue(0)
         self._zoom_level_spinbox.setSizePolicy(
             QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed
@@ -72,7 +73,7 @@ class ZoomLevelSpinBox(QWidget):
         self.__zoom_level_menu = QMenu(self)
 
         action_set_current_zoom_level = QAction(
-            QIcon(QgsApplication.getThemeIcon("mIconZoom.svg")),
+            qgis_icon("mIconZoom.svg"),
             self.tr("Set current zoom level"),
             self,
         )

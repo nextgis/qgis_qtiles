@@ -2,11 +2,18 @@ from configparser import ConfigParser
 
 import pytest
 from desktop_scenarios import (
+    connect_availability,
     failed_startup,
     partial_startup,
     reload_plugin,
     unload_during_export,
 )
+
+
+@pytest.mark.qgis_package
+@pytest.mark.qgis_desktop
+def test_connect_availability(installed_plugin, qgis_desktop):
+    qgis_desktop.run(connect_availability)
 
 
 @pytest.mark.qgis_package
@@ -28,10 +35,31 @@ def test_startup_failure_and_recovery(installed_plugin, qgis_desktop):
 
 
 @pytest.mark.qgis_package
+@pytest.mark.qgis_api
+def test_russian_catalog(installed_plugin, qgis_app):
+    from qgis.PyQt.QtCore import QTranslator
+
+    translator = QTranslator()
+    assert translator.load(str(installed_plugin / "i18n/qtiles_ru.qm"))
+    assert (
+        translator.translate("WebExport", "Enable the NextGIS Connect plugin.")
+        == "Включите плагин NextGIS Connect."
+    )
+    assert translator.translate(
+        "QTilesDialog", "Create an HTML map for tiles saved to a folder."
+    ).startswith("Создать HTML-карту")
+    assert translator.translate(
+        "LayerRestriction",
+        "There are no layers remaining for tiling. The operation has been cancelled.",
+    ).startswith("Не осталось слоёв")
+
+
+@pytest.mark.qgis_package
 def test_installed_package(installed_plugin):
     metadata = ConfigParser()
     metadata.read(installed_plugin / "metadata.txt", encoding="utf-8")
     general = metadata["general"]
+    assert general["changelog"].strip().startswith(general["version"])
     assert general["qgisMinimumVersion"] == "3.32"
     assert general["qgisMaximumVersion"] == "4.99"
     assert general["description[ru]"]

@@ -1,3 +1,10 @@
+3.0.0
+    * Publish tilesets to NextGIS Web through NextGIS Connect 4.x and optionally create a web map or WMS service
+    * Add published tilesets to the QGIS project as XYZ layers or connect to the published WMS service
+    * Preview the tile grid, adjust the export extent on the map and check zoom limits for XYZ layers
+    * Create HTML maps with Leaflet or OpenLayers using bundled viewer assets
+    * Preserve existing local exports when rendering fails or is cancelled
+    * Support QGIS 4 while retaining support for QGIS 3.32 and later
 2.1.0
     * Fixed removal of tile set after successful generation
     * Fixed issues with writing tiles to NextGIS Mobile archive

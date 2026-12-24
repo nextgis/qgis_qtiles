@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Leaflet",
+    "version": "1.9.4",
+    "description": {"en": "Interactive maps in the HTML viewer", "ru": "Интерактивные карты в HTML-просмотрщике"},
+    "project_url": "https://leafletjs.com/",
+    "license_url": "https://github.com/Leaflet/Leaflet/blob/v1.9.4/LICENSE"
+  },
+  {
+    "title": "OpenLayers",
+    "version": "10.11.0",
+    "description": {"en": "Interactive maps in the HTML viewer", "ru": "Интерактивные карты в HTML-просмотрщике"},
+    "project_url": "https://openlayers.org/",
+    "license_url": "https://github.com/openlayers/openlayers/blob/v10.11.0/LICENSE.md"
+  },
+  {
+    "title": "MBUtil",
+    "description": {"en": "MBTiles archive utilities", "ru": "Работа с архивами MBTiles"},
+    "project_url": "https://github.com/mapbox/mbutil",
+    "license_url": "https://opensource.org/license/bsd-3-clause"
+  },
+  {
+    "title": "PMTiles",
+    "description": {"en": "PMTiles archive writer", "ru": "Запись архивов PMTiles"},
+    "project_url": "https://github.com/protomaps/PMTiles",
+    "license_url": "https://opensource.org/license/bsd-3-clause"
+  },
+  {
+    "title": "Material Symbols",
+    "description": {"en": "Interface icons", "ru": "Значки интерфейса"},
+    "project_url": "https://fonts.google.com/icons",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0"
+  }
+]

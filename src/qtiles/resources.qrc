@@ -1,15 +1,18 @@
 <RCC>
   <qresource prefix="/plugins/qtiles/">
-    <file>icons/nextgis_logo.svg</file>
-    <file>icons/qtiles.svg</file>
-    <file>icons/ngm_logo.svg</file>
-    <file>resources/viewer.html</file>
-    <file>resources/css/jquery-ui.min.css</file>
-    <file>resources/css/leaflet.css</file>
-    <file>resources/css/images/layers.png</file>
-    <file>resources/js/jquery-ui.min.js</file>
-    <file>resources/js/jquery.min.js</file>
-    <file>resources/js/leaflet.js</file>
-    <file>resources/js/images/ui-bg_flat_75_ffffff_40x100.png</file>
+    <file alias="icons/nextgis_logo.svg">assets/icons/nextgis_logo.svg</file>
+    <file alias="icons/qtiles.svg">assets/icons/qtiles.svg</file>
+    <file alias="icons/ngm_logo.svg">assets/icons/ngm_logo.svg</file>
+    <file alias="icons/ngw_logo.svg">assets/icons/ngw_logo.svg</file>
+    <file alias="resources/viewer.html">assets/viewer/viewer.html</file>
+    <file alias="resources/openlayers.html">assets/viewer/openlayers.html</file>
+    <file alias="resources/css/ol.css">assets/viewer/css/ol.css</file>
+    <file alias="resources/js/ol.js">assets/viewer/js/ol.js</file>
+    <file alias="resources/OPENLAYERS-LICENSES.txt">assets/viewer/OPENLAYERS-LICENSES.txt</file>
+    <file alias="resources/css/viewer.css">assets/viewer/css/viewer.css</file>
+    <file alias="resources/css/leaflet.css">assets/viewer/css/leaflet.css</file>
+    <file alias="resources/css/images/layers.png">assets/viewer/css/images/layers.png</file>
+    <file alias="resources/js/viewer.js">assets/viewer/js/viewer.js</file>
+    <file alias="resources/js/leaflet.js">assets/viewer/js/leaflet.js</file>
   </qresource>
 </RCC>

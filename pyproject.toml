@@ -43,7 +43,7 @@ description = "Создавайте растровые тайлы из прое�
 about = "Создаёт растровые тайлы из проекта QGIS для выбранных уровней масштабирования в схемах XYZ (Slippy Map) или TMS. Поддерживает наборы тайлов для NextGIS Mobile, GeoPaparazzi и MBTiles, а также HTML-просмотрщики на основе Leaflet или OpenLayers. Разработан NextGIS. Отзывы приветствуются на https://nextgis.com/contact"
 
 [tool.qgsmith.package-data]
-"qtiles" = ["*.ui"]
+"qtiles" = ["*.ui", "assets/components/index.json"]
 "qtiles.ui_kit.icons.material.symbols" = ["*.svg"]
 
 [tool.qgsmith.resources]

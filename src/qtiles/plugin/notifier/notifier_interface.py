@@ -3,7 +3,7 @@ from abc import abstractmethod
 from qgis.core import Qgis
 from qgis.PyQt.QtCore import QObject
 
-from qtiles.shared.qobject_metaclass import QObjectMetaClass
+from qtiles.platform.qt.qobject import QObjectMetaClass
 
 
 class NotifierInterface(QObject, metaclass=QObjectMetaClass):

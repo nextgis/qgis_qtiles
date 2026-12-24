@@ -47,7 +47,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from qtiles import qtiles_utils as utils
-from qtiles.aboutdialog import AboutDialog
+from qtiles.plugin.about import open_about
 from qtiles.core.exceptions import (
     QTilesError,
     TileGenerationError,
@@ -287,9 +287,7 @@ class QTilesDialog(QDialog, FORM_CLASS):
         """
         Displays the About dialog for the QTiles plugin.
         """
-        package_name = str(Path(__file__).parent.name)
-        about_dialog = AboutDialog(package_name)
-        about_dialog.exec()
+        open_about(self)
 
     def _run_tiling(self) -> None:
         """

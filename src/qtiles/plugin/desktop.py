@@ -41,7 +41,7 @@ from qgis.PyQt.QtWidgets import QAction, QMenu
 from qgis.utils import iface
 
 from qtiles import resources_rc  # noqa: F401
-from qtiles.aboutdialog import AboutDialog
+from qtiles.plugin.about import open_about
 from qtiles.core import utils
 from qtiles.core.constants import PACKAGE_NAME, PLUGIN_NAME
 from qtiles.core.logging import logger
@@ -216,6 +216,4 @@ class QTiles(QTilesInterface):
             self.qtiles_dialog.activateWindow()
 
     def about(self):
-        package_name = str(Path(__file__).parent.name)
-        about_dialog = AboutDialog(package_name)
-        about_dialog.exec()
+        open_about(self.iface.mainWindow())

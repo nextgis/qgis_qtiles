@@ -1,6 +1,7 @@
 [project]
 name = "qtiles"
 version = "3.0.0"
+requires-python = ">=3.8"
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [{ name = "NextGIS", email = "info@nextgis.com" }]
@@ -60,14 +61,14 @@ addopts = "--strict-markers --strict-config"
 
 [tool.pyright]
 include = ["src"]
-pythonVersion = "3.7"
+pythonVersion = "3.8"
 
 reportOptionalCall = false
 reportOptionalMemberAccess = false
 
 [tool.ruff]
 line-length = 79
-target-version = "py37"
+target-version = "py38"
 
 [tool.ruff.lint]
 select = [

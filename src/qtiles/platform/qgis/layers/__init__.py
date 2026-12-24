@@ -1,0 +1,1 @@
+"""QGIS layer provider adapters."""

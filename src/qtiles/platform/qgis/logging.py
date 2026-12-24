@@ -1,195 +1,126 @@
+# NextGIS Connect
+# Copyright (C) 2026  NextGIS
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or any
+# later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program; if not, see <https://www.gnu.org/licenses/>.
+
+import html
 import logging
-import re
-from typing import Union
+from typing import TYPE_CHECKING, Optional
 
 from qgis.core import Qgis, QgsApplication
 
-from qtiles.core.compat import QGIS_3_42_2
-from qtiles.core.constants import PLUGIN_NAME
-from qtiles.core.settings import QTilesSettings
+from ..errors import PlatformCapabilityUnavailableError, QgisError
+from ..logging import LogLevel
+from . import capabilities
 
-SUCCESS_LEVEL = logging.INFO + 1
-logging.addLevelName(SUCCESS_LEVEL, "SUCCESS")
+if TYPE_CHECKING:
+    from qgis.gui import QgisInterface
 
 
-def map_logging_level_to_qgis(level: int) -> Qgis.MessageLevel:
-    """Map Python logging level to QGIS message level.
+def map_logging_level_to_qgis(
+    level: int, *, success: bool = False
+) -> Qgis.MessageLevel:
+    """Map a Python logging level to a QGIS message level.
 
-    :param level: Logging level
-    :type level: int
-    :return: QGIS message level
-    :rtype: Qgis.MessageLevel
+    :param level: Python logging level.
+    :param success: Display an informational record as a success in QGIS.
+    :return: Matching QGIS message level.
     """
-    if level >= logging.ERROR:
+    if level >= LogLevel.ERROR:
         return Qgis.MessageLevel.Critical
-    if level >= logging.WARNING:
+    if level >= LogLevel.WARNING:
         return Qgis.MessageLevel.Warning
-    if level == SUCCESS_LEVEL:
+    if level == LogLevel.INFO and success:
         return Qgis.MessageLevel.Success
-    if level >= logging.DEBUG:
+    if level >= LogLevel.DEBUG:
         return Qgis.MessageLevel.Info
 
     return Qgis.MessageLevel.NoLevel
 
 
-def map_qgis_level_to_logging(level: Qgis.MessageLevel) -> int:
-    """Map QGIS message level to Python logging level.
+def map_qgis_level_to_logging(level: Qgis.MessageLevel) -> Optional[LogLevel]:
+    """Map a QGIS message level to a Python logging level.
 
-    :param level: QGIS message level
-    :type level: Qgis.MessageLevel
-    :return: Corresponding Python logging level
-    :rtype: int
+    :param level: QGIS message level.
+    :return: Matching logging level, or ``None`` if there is no level.
     """
     if level == Qgis.MessageLevel.Critical:
-        return logging.ERROR
+        return LogLevel.ERROR
     if level == Qgis.MessageLevel.Warning:
-        return logging.WARNING
-    if level == Qgis.MessageLevel.Success:
-        return SUCCESS_LEVEL
-    if level == Qgis.MessageLevel.Info:
-        return logging.INFO
+        return LogLevel.WARNING
+    if level in (Qgis.MessageLevel.Info, Qgis.MessageLevel.Success):
+        return LogLevel.INFO
 
-    return logging.NOTSET
+    return None
 
 
-class QgisLogger(logging.Logger):
-    """Custom logger for QTiles plugin.
+def open_message_log(iface: "QgisInterface", tag: str) -> None:
+    """Open the QGIS log viewer, selecting the given tab if supported.
 
-    Provides integration with QGIS message log and adds a 'success' level.
-
-    :param name: Logger name
-    :type name: str
-    :param level: Logging level
-    :type level: int
+    :param iface: QGIS interface supplied by the host.
+    :param tag: Name of the log tab to select when supported.
+    :raises QgisError: If the log viewer cannot be opened.
     """
-
-    def __init__(self, name: str, level: int = logging.NOTSET) -> None:
-        """Initialize QgisLogger instance.
-
-        :param name: Logger name
-        :type name: str
-        :param level: Logging level
-        :type level: int
-        """
-        super().__init__(name, level)
-
-    def log(
-        self,
-        level: Union[int, Qgis.MessageLevel],
-        msg: str,
-        *args,  # noqa: ANN002
-        **kwargs,  # noqa: ANN003
-    ) -> None:
-        """Log 'msg % args' with the integer severity 'level'.
-
-        To pass exception information, use the keyword argument exc_info with
-        a true value, e.g.
-
-        logger.log(level, "We have a %s", "mysterious problem", exc_info=True)
-        """
-        if isinstance(level, Qgis.MessageLevel):
-            level = map_qgis_level_to_logging(level)
-
-        super().log(level, msg, *args, **kwargs)
-
-    def success(self, message: str, *args, **kwargs) -> None:  # noqa: ANN002, ANN003
-        """Log a message with SUCCESS level.
-
-        :param message: Log message
-        :type message: str
-        """
-        if self.isEnabledFor(SUCCESS_LEVEL):
-            self._log(SUCCESS_LEVEL, message, args, **kwargs)
+    try:
+        if capabilities.has_message_log_tab_selection():
+            iface.openMessageLog(tag)
+        else:
+            iface.openMessageLog()
+    except RuntimeError as error:
+        raise QgisError("Could not open the QGIS message log") from error
 
 
 class QgisLoggerHandler(logging.Handler):
-    """Logging handler that sends messages to QGIS message log.
+    """Send Python logging records to a QGIS message log tab."""
 
-    Formats and routes log records to QgsApplication.messageLog().
-    """
+    def __init__(self, tag: str) -> None:
+        super().__init__()
+        self._tag = tag
 
     def emit(self, record: logging.LogRecord) -> None:
-        """Emit a log record to QGIS message log.
+        """Emit a log record to the QGIS message log.
 
-        :param record: Log record
-        :type record: logging.LogRecord
+        :param record: Log record to emit.
         """
-        level = map_logging_level_to_qgis(record.levelno)
-        message = self.format(record)
-        message_log = QgsApplication.messageLog()
-        if record.levelno == logging.DEBUG:
-            message = f"[DEBUG]    {message}"
-        assert message_log is not None
-
-        message_log.logMessage(self._process_html(message), record.name, level)
+        try:
+            message_log = QgsApplication.messageLog()
+            if message_log is None:
+                raise PlatformCapabilityUnavailableError(
+                    "The QGIS message log is unavailable"
+                )
+            level = map_logging_level_to_qgis(
+                record.levelno, success=getattr(record, "qgis_success", False)
+            )
+            message = self.format(record)
+            if record.levelno == LogLevel.DEBUG:
+                message = f"[DEBUG]    {message}"
+            message_log.logMessage(
+                self._process_html(message), self._tag, level
+            )
+        except Exception:
+            # A logging failure must not mask the error being reported.
+            self.handleError(record)
 
     def _process_html(self, message: str) -> str:
-        """Process message for HTML compatibility in QGIS log.
+        """Process a message for QGIS log HTML handling.
 
-        :param message: Log message
-        :type message: str
-        :return: Processed message
-        :rtype: str
+        :param message: Log message.
+        :return: Processed log message.
         """
         message = message.replace(" ", "\u00a0")
 
-        if Qgis.versionInt() < QGIS_3_42_2:
-            return message
-
-        # https://github.com/qgis/QGIS/issues/45834
-        for tag in ("i", "b"):
-            message = re.sub(
-                rf"<{tag}\b[^>]*?>", "", message, flags=re.IGNORECASE
-            )
-            message = re.sub(rf"</{tag}>", "", message, flags=re.IGNORECASE)
+        if not capabilities.has_escaped_message_log():
+            return html.escape(message)
 
         return message
-
-
-def load_logger() -> QgisLogger:
-    """Create and configure QgisLogger instance.
-
-    Temporarily sets QgisLogger as the logger class, then restores the original.
-
-    :return: Configured QgisLogger instance
-    :rtype: QgisLogger
-    """
-    original_logger_class = logging.getLoggerClass()
-    logging.setLoggerClass(QgisLogger)
-    try:
-        logger = logging.getLogger(PLUGIN_NAME)
-    finally:
-        logging.setLoggerClass(original_logger_class)
-
-    logger.propagate = False
-
-    handler = QgisLoggerHandler()
-    logger.addHandler(handler)
-
-    is_debug_logs_enabled = QTilesSettings().is_debug_logs_enabled
-    logger.setLevel(logging.DEBUG if is_debug_logs_enabled else logging.INFO)
-    if is_debug_logs_enabled:
-        logger.warning("Debug messages are enabled")
-
-    return logger  # type: ignore[return-value]
-
-
-def update_logging_level() -> None:
-    """Update logging level based on QTiles settings."""
-    is_debug_logs_enabled = QTilesSettings().is_debug_logs_enabled
-    logger.setLevel(logging.DEBUG if is_debug_logs_enabled else logging.INFO)
-
-
-def unload_logger() -> None:
-    """Remove all handlers and reset logger."""
-    logger = logging.getLogger(PLUGIN_NAME)
-
-    handlers = logger.handlers.copy()
-    for handler in handlers:
-        logger.removeHandler(handler)
-        handler.close()
-
-    logger.propagate = True
-
-
-logger = load_logger()

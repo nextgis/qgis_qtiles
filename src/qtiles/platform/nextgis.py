@@ -1,39 +1,66 @@
-from qgis.core import QgsSettings
-from qgis.PyQt.QtCore import QLocale
+# NextGIS Connect
+# Copyright (C) 2026  NextGIS
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or any
+# later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program; if not, see <https://www.gnu.org/licenses/>.
 
-from qtiles.core.constants import PACKAGE_NAME
+import logging
+from typing import Optional
+
+from qgis.PyQt.QtCore import QUrl
+from qgis.PyQt.QtGui import QDesktopServices
+
+from .qgis.localization import interface_language
+
+logger = logging.getLogger(__name__)
 
 
-def locale() -> str:
-    """Return the current locale code as a two-letter lowercase string.
+def nextgis_domain(subdomain: Optional[str] = None) -> str:
+    """Return a localized NextGIS domain URL.
 
-    :returns: Two-letter lowercase locale code (e.g., "en", "fr").
-    :rtype: str
+    :param subdomain: Optional subdomain prefix.
+    :return: Localized NextGIS domain URL.
     """
-    override_locale = QgsSettings().value(
-        "locale/overrideFlag", defaultValue=False, type=bool
-    )
-    if not override_locale:
-        locale_full_name = QLocale.system().name()
-    else:
-        locale_full_name = QgsSettings().value("locale/userLocale", "")
-    locale = locale_full_name[0:2].lower()
-
-    return locale if locale.lower() != "c" else "en"
+    language = interface_language()
+    region = "ru" if language in ("be", "kk", "ky", "ru", "uk") else "com"
+    if subdomain is None:
+        subdomain = ""
+    elif not subdomain.endswith("."):
+        subdomain += "."
+    return f"https://{subdomain}nextgis.{region}"
 
 
 def utm_tags(utm_medium: str, *, utm_campaign: str = "constant") -> str:
-    """Generate a UTM tag string with customizable medium and campaign.
+    """Return the UTM query string for a plugin link.
 
     :param utm_medium: UTM medium value.
-    :type utm_medium: str
     :param utm_campaign: UTM campaign value.
-    :type utm_campaign: str
-    :returns: UTM tag string.
-    :rtype: str
+    :return: UTM parameters with the current interface language.
     """
     return (
         f"utm_source=qgis_plugin&utm_medium={utm_medium}"
-        f"&utm_campaign={utm_campaign}&utm_term={PACKAGE_NAME}"
-        f"&utm_content={locale()}"
+        f"&utm_campaign={utm_campaign}&utm_term={__package__.rsplit('.', 1)[0]}"
+        f"&utm_content={interface_language()}"
     )
+
+
+def create_web_gis_url() -> str:
+    """Return the Web GIS creation page with the plugin's attribution."""
+    return f"https://my.nextgis.com/?{utm_tags('start')}"
+
+
+def report_issue() -> None:
+    """Open the localized NextGIS bug report form."""
+    url = QUrl(f"{nextgis_domain()}/bugreport/?{utm_tags('error')}")
+    if not QDesktopServices.openUrl(url):
+        logger.error("Could not open the NextGIS bug report form")

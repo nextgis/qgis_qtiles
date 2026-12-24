@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
 from typing import List, Tuple
 
-from qgis.core import QgsMapLayer, QgsProviderRegistry
+from qgis.core import QgsMapLayer
 from qgis.PyQt.QtCore import QCoreApplication, QUrl
+
+from qtiles.platform.qgis.layers.wms import decode_wms_uri
 
 
 class LayerRestriction(ABC):
@@ -57,12 +59,13 @@ class OpenStreetMapRestriction(LayerRestriction):
         if layer.providerType().lower() != "wms":
             return False
 
-        metadata = QgsProviderRegistry.instance().providerMetadata("wms")
-        uri = metadata.decodeUri(layer.source())
+        uri = decode_wms_uri(layer.source())
         url = QUrl(uri.get("url", ""))
         host = url.host().lower()
 
-        return host.endswith("openstreetmap.org") or host.endswith("osm.org")
+        return host in ("openstreetmap.org", "osm.org") or host.endswith(
+            (".openstreetmap.org", ".osm.org")
+        )
 
     def validate_restriction(
         self, layers: List[QgsMapLayer], tiles_count: int

@@ -1,14 +1,24 @@
 import json
-from typing import Callable, List
+from html import escape
+from typing import Any, Callable, Dict
 
-from qgis.core import QgsApplication, QgsMapRendererCustomPainterJob
+from qgis.core import (
+    Qgis,
+    QgsApplication,
+    QgsMapRendererCustomPainterJob,
+)
 from qgis.PyQt.QtCore import QFile, QIODevice, Qt
 from qgis.PyQt.QtGui import QImage, QPainter
 
-from qtiles.core.exceptions import TileGenerationError, TileGenerationWarning
-from qtiles.core.logging import logger
-from qtiles.writers import utils
-from qtiles.writers.save_tiles_options import SaveTilesOptions
+from qtiles.features.export.domain.constants import TILES_SUBDIRECTORY
+from qtiles.features.export.domain.formats import ViewerMode
+from qtiles.features.export.infrastructure.writers import utils
+from qtiles.features.export.infrastructure.writers.save_tiles_options import (
+    SaveTilesOptions,
+)
+from qtiles.platform.qgis.localization import interface_language
+from qtiles.plugin.logging import logger
+from qtiles.shared.exceptions import TileGenerationError, TileGenerationWarning
 
 
 class TilesetArtifactsWriter:
@@ -34,7 +44,10 @@ class TilesetArtifactsWriter:
 
         :returns: None
         """
-        has_warnings = False
+        export_extent = self.__export_extent_geojson()
+        has_warnings = not self.__try_write_artifact(
+            lambda: self.__write_export_extent(export_extent)
+        )
 
         if self.__options.write_json_metadata:
             has_warnings |= not self.__try_write_artifact(
@@ -46,8 +59,10 @@ class TilesetArtifactsWriter:
             )
         if self.__options.write_mapurl:
             has_warnings |= not self.__try_write_artifact(self.__write_mapurl)
-        if self.__options.write_viewer:
-            has_warnings |= not self.__try_write_artifact(self.__write_viewer)
+        if self.__options.viewer_mode is not ViewerMode.NONE:
+            has_warnings |= not self.__try_write_artifact(
+                lambda: self.__write_viewer(export_extent)
+            )
 
         if has_warnings:
             # fmt: off
@@ -139,11 +154,12 @@ class TilesetArtifactsWriter:
         center_y = extent.center().y()
 
         tile_server = "tms" if self.__options.tms_convention else "google"
+        extension = self.__options.image_format.lower()
 
         try:
             with open(str(file_path), "w", encoding="utf-8") as mapurl:
                 mapurl.write(
-                    f"url={self.__root_dir}/ZZZ/XXX/YYY.{self.__options.image_format}\n"
+                    f"url={self.__root_dir}/{TILES_SUBDIRECTORY}/ZZZ/XXX/YYY.{extension}\n"
                 )
                 mapurl.write(f"minzoom={self.__options.min_zoom}\n")
                 mapurl.write(f"maxzoom={self.__options.max_zoom}\n")
@@ -163,13 +179,110 @@ class TilesetArtifactsWriter:
             ) from error
             # fmt: on
 
-    def __write_viewer(self) -> None:
+    def __export_extent_geojson(self) -> Dict[str, Any]:
+        options = self.__options
+        extent = options.extent
+        west, south = extent.xMinimum(), extent.yMinimum()
+        east, north = extent.xMaximum(), extent.yMaximum()
+        map_settings = options.overview_map_settings
+        return {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": json.loads(
+                        options.geographic_polygon.forcePolygonCounterClockwise().asJson()
+                    )
+                    if options.geographic_polygon is not None
+                    else {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [west, south],
+                                [east, south],
+                                [east, north],
+                                [west, north],
+                                [west, south],
+                            ]
+                        ],
+                    },
+                    "properties": {
+                        "name": options.root_dir,
+                        "bounds": [west, south, east, north],
+                        "output_format": options.writer_mode.value,
+                        "image_format": options.image_format.lower(),
+                        "tile_size": map_settings.outputSize().width(),
+                        "metatile_size": options.metatile_size,
+                        "renderer": "processing"
+                        if options.used_processing
+                        else "qtiles",
+                        "min_zoom": options.min_zoom,
+                        "max_zoom": options.max_zoom,
+                        "tile_count": options.tile_count,
+                        "dpi": map_settings.outputDpi(),
+                        "jpeg_quality": options.quality
+                        if options.image_format.lower() == "jpg"
+                        else None,
+                        "antialiasing": map_settings.testFlag(
+                            Qgis.MapSettingsFlag.Antialiasing
+                        ),
+                        "transparent_background": map_settings.backgroundColor().alpha()
+                        == 0,
+                        "render_outside_tiles": options.render_outside_tiles,
+                        "clip_to_extent": options.clip_to_extent,
+                        "tile_numbering": "TMS"
+                        if options.tms_convention
+                        else "XYZ",
+                        "mbtiles_compression": options.compression,
+                        "write_json_metadata": options.write_json_metadata,
+                        "write_overview": options.write_overview,
+                        "write_mapurl": options.write_mapurl,
+                        "viewer": options.viewer_mode.value,
+                        "viewer_controls": vars(options.viewer_controls)
+                        if options.viewer_mode is not ViewerMode.NONE
+                        else None,
+                    },
+                }
+            ],
+        }
+
+    def __write_export_extent(self, export_extent: Dict[str, Any]) -> None:
+        if self.__options.writer_mode.is_directory:
+            file_path = self.__output_path / self.__root_dir / "extent.geojson"
+        else:
+            file_path = self.__output_path.with_name(
+                f"{self.__output_path.name}.extent.geojson"
+            )
+        try:
+            file_path.write_text(
+                json.dumps(
+                    export_extent,
+                    allow_nan=False,
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+        except (OSError, ValueError) as error:
+            raise TileGenerationWarning(
+                log_message=f"Failed to write export extent to {file_path}: {error}",
+                user_message=QgsApplication.translate(
+                    "QTiles", "The export extent GeoJSON was not saved."
+                ),
+            ) from error
+
+    def __write_viewer(self, export_extent: Dict[str, Any]) -> None:
         """
-        Generates a Leaflet viewer directory for the tile set.
+        Generate the selected HTML viewer in the tile directory.
 
         :returns: None
         """
-        template_file = QFile(":/plugins/qtiles/resources/viewer.html")
+        mode = self.__options.viewer_mode
+        template_name = (
+            "viewer.html" if mode is ViewerMode.LEAFLET else "openlayers.html"
+        )
+        template_file = QFile(f":/plugins/qtiles/resources/{template_name}")
         # fmt: off
         utils.ensure_operation_succeeded(
             template_file.open(QIODevice.OpenModeFlag.ReadOnly),
@@ -187,30 +300,63 @@ class TilesetArtifactsWriter:
 
         html = template_file.readAll().data().decode()
         template_file.close()
-        viewer_template = utils.MyTemplate(html)
+        viewer_template = utils.ViewerTemplate(html)
 
-        viewer_dir = self.__output_path / f"{self.__root_dir}_viewer"
-        utils.create_viewer_directory(viewer_dir)
+        viewer_dir = self.__output_path / self.__root_dir
+        utils.copy_viewer_assets(viewer_dir, mode)
 
-        tiles_dir_relative = f"../{self.__root_dir}"
+        row = (
+            "{-y}"
+            if mode is ViewerMode.OPENLAYERS and self.__options.tms_convention
+            else "{y}"
+        )
+        extension = self.__options.image_format.lower()
+
+        def translate(text: str) -> str:
+            return QgsApplication.translate("TilesetViewer", text)
+
         extent = self.__options.extent
-        substitutions = {
-            "tilesdir": tiles_dir_relative,
-            "tilesext": self.__options.image_format.lower(),
-            "tilesetname": self.__root_dir,
-            "tms": "true" if self.__options.tms_convention else "false",
-            "centerx": extent.center().x(),
-            "centery": extent.center().y(),
-            "avgzoom": (self.__options.max_zoom + self.__options.min_zoom) / 2,
-            "maxzoom": self.__options.max_zoom,
+        config = {
+            "name": self.__root_dir,
+            "tileUrl": f"./{TILES_SUBDIRECTORY}/{{z}}/{{x}}/{row}.{extension}",
+            "tms": self.__options.tms_convention,
+            "minZoom": self.__options.min_zoom,
+            "maxZoom": self.__options.max_zoom,
+            "controls": vars(self.__options.viewer_controls),
+            "includesOpenStreetMap": self.__options.includes_openstreetmap,
+            "bounds": [
+                extent.xMinimum(),
+                extent.yMinimum(),
+                extent.xMaximum(),
+                extent.yMaximum(),
+            ],
+            "labels": {
+                "boundary": translate("Tileset boundary"),
+                "zoomIn": translate("Zoom in"),
+                "zoomOut": translate("Zoom out"),
+                "location": translate("My location"),
+                "locationError": translate("Could not find your location."),
+                "levels": translate("Tile levels"),
+                "fit": translate("Full extent"),
+                "opacity": translate("Tile opacity"),
+                "layers": translate("Layers"),
+            },
+            # Embed the same geometry so the viewer also works from file://.
+            "exportExtent": export_extent["features"][0]["geometry"],
+            "tilePixelRatio": self.__options.overview_map_settings.outputSize().width()
+            / 256,
         }
 
-        output_html = viewer_template.substitute(substitutions)
+        output_html = viewer_template.substitute(
+            title=escape(self.__root_dir),
+            language=escape(interface_language()),
+            # A script element can end at a literal </script> even inside JSON.
+            config=json.dumps(config, allow_nan=False).replace("<", "\\u003c"),
+        )
         index_path = viewer_dir / "index.html"
         try:
-            with open(str(index_path), "wb") as html_viewer:
-                html_viewer.write(output_html.encode("utf-8"))
-        except IOError as error:
+            index_path.write_text(output_html, encoding="utf-8")
+        except OSError as error:
             # fmt: off
             raise TileGenerationWarning(
                 log_message=f"Failed to write viewer HTML file: {index_path}",

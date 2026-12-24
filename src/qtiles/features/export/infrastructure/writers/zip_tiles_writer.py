@@ -6,9 +6,13 @@ from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import QIODevice, QTemporaryFile
 from qgis.PyQt.QtGui import QImage
 
-from qtiles.tile import Tile
-from qtiles.writers.abstract_tiles_writer import AbstractTilesWriter
-from qtiles.writers.utils import ensure_operation_succeeded
+from qtiles.features.export.infrastructure.writers.abstract_tiles_writer import (
+    AbstractTilesWriter,
+)
+from qtiles.features.export.infrastructure.writers.utils import (
+    ensure_operation_succeeded,
+)
+from qtiles.features.tile_grid.domain.tile import Tile
 
 
 class ZipTilesWriter(AbstractTilesWriter):

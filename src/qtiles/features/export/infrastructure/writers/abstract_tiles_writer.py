@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 from qgis.PyQt.QtGui import QImage
 
-from qtiles.tile import Tile
+from qtiles.features.tile_grid.domain.tile import Tile
 
 
 class AbstractTilesWriter(ABC):

@@ -1,0 +1,5 @@
+TILES_SUBDIRECTORY = "tiles"
+DEFAULT_METATILE_SIZE = 4
+MAX_METATILE_SIZE = 4
+MAX_METATILE_PIXELS = 4096  # Maximum image width or height, not tile count.
+TILE_COUNT_THRESHOLD = 10000

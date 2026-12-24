@@ -1,11 +1,25 @@
-from qtiles.writers.abstract_tiles_writer import AbstractTilesWriter
-from qtiles.writers.directory_tiles_writer import DirectoryTilesWriter
-from qtiles.writers.enums import TilesWriterMode
-from qtiles.writers.mbtiles_writer import MBTilesWriter
-from qtiles.writers.ngm_archive_tiles_writer import NGMArchiveTilesWriter
-from qtiles.writers.pmtiles_writer import PMTilesWriter
-from qtiles.writers.save_tiles_options import SaveTilesOptions
-from qtiles.writers.zip_tiles_writer import ZipTilesWriter
+from qtiles.features.export.domain.formats import TilesWriterMode
+from qtiles.features.export.infrastructure.writers.abstract_tiles_writer import (
+    AbstractTilesWriter,
+)
+from qtiles.features.export.infrastructure.writers.directory_tiles_writer import (
+    DirectoryTilesWriter,
+)
+from qtiles.features.export.infrastructure.writers.mbtiles_writer import (
+    MBTilesWriter,
+)
+from qtiles.features.export.infrastructure.writers.ngm_archive_tiles_writer import (
+    NGMArchiveTilesWriter,
+)
+from qtiles.features.export.infrastructure.writers.pmtiles_writer import (
+    PMTilesWriter,
+)
+from qtiles.features.export.infrastructure.writers.save_tiles_options import (
+    SaveTilesOptions,
+)
+from qtiles.features.export.infrastructure.writers.zip_tiles_writer import (
+    ZipTilesWriter,
+)
 
 
 class TilesWriterFactory:
@@ -33,7 +47,7 @@ class TilesWriterFactory:
                 output_path=options.output_path,
                 root_dir=options.root_dir,
             )
-        if mode is TilesWriterMode.ZIP:
+        if mode in (TilesWriterMode.ZIP, TilesWriterMode.WEB):
             return ZipTilesWriter(
                 output_path=options.output_path,
                 root_dir=options.root_dir,

@@ -7,9 +7,13 @@ from qgis.PyQt.QtGui import QImage
 
 from qtiles.external.pmtiles.tile import Compression, TileType, zxy_to_tileid
 from qtiles.external.pmtiles.writer import Writer
-from qtiles.tile import Tile
-from qtiles.writers.abstract_tiles_writer import AbstractTilesWriter
-from qtiles.writers.utils import ensure_operation_succeeded
+from qtiles.features.export.infrastructure.writers.abstract_tiles_writer import (
+    AbstractTilesWriter,
+)
+from qtiles.features.export.infrastructure.writers.utils import (
+    ensure_operation_succeeded,
+)
+from qtiles.features.tile_grid.domain.tile import Tile
 
 
 class PMTilesWriter(AbstractTilesWriter):

@@ -57,8 +57,10 @@ def reload_plugin(iface, expected_path, output):
                 .pixmap(32, 32, QIcon.Mode.Disabled)
                 .isNull()
             )
-            from qtiles.features.export.writers.enums import ViewerMode
-            from qtiles.features.export.writers.utils import copy_viewer_assets
+            from qtiles.features.export.domain.formats import ViewerMode
+            from qtiles.features.export.infrastructure.writers.utils import (
+                copy_viewer_assets,
+            )
             from qtiles.ui_kit.components import AboutDialog
 
             copy_viewer_assets(Path(output) / viewer, ViewerMode(viewer))
@@ -101,7 +103,7 @@ def unload_during_export(iface, output):
         assert utils.loadPlugin("qtiles")
         assert utils.startPlugin("qtiles")
         try:
-            from qtiles.features.export.writers.enums import TilesWriterMode
+            from qtiles.features.export.domain.formats import TilesWriterMode
 
             toolbar = iface.mainWindow().findChild(QToolBar, "QTilesToolbar")
             toolbar.actions()[0].trigger()
@@ -126,8 +128,6 @@ def unload_during_export(iface, output):
                 job.isRunning.return_value = False
                 job.interrupted = state == "interrupted"
                 job.error = None
-                job.writer_mode = TilesWriterMode.ZIP
-                job.output_path = target
                 dialog.work_thread = job
         finally:
             with patch.object(
@@ -142,7 +142,7 @@ def unload_during_export(iface, output):
             job.cancel.assert_called_once_with()
         else:
             job.finish_processing.assert_called_once_with()
-            assert target.exists() == (state == "finished")
+            assert target.read_bytes() == b"output"
 
 
 def failed_startup(iface):

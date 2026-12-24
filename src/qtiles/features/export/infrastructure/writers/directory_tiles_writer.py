@@ -3,9 +3,14 @@ from pathlib import Path
 from qgis.core import QgsApplication
 from qgis.PyQt.QtGui import QImage
 
-from qtiles.tile import Tile
-from qtiles.writers.abstract_tiles_writer import AbstractTilesWriter
-from qtiles.writers.utils import ensure_operation_succeeded
+from qtiles.features.export.domain.constants import TILES_SUBDIRECTORY
+from qtiles.features.export.infrastructure.writers.abstract_tiles_writer import (
+    AbstractTilesWriter,
+)
+from qtiles.features.export.infrastructure.writers.utils import (
+    ensure_operation_succeeded,
+)
+from qtiles.features.tile_grid.domain.tile import Tile
 
 
 class DirectoryTilesWriter(AbstractTilesWriter):
@@ -20,8 +25,7 @@ class DirectoryTilesWriter(AbstractTilesWriter):
         :param output_path: The base directory where tiles will be saved.
         :param root_dir: The root directory name for the tile structure.
         """
-        self.__output_path = output_path
-        self.__root_dir = root_dir
+        self.__tiles_path = output_path / root_dir / TILES_SUBDIRECTORY
 
     def write_tile(
         self,
@@ -45,9 +49,7 @@ class DirectoryTilesWriter(AbstractTilesWriter):
         :returns: None
         """
 
-        dir_path = (
-            self.__output_path / self.__root_dir / str(tile.z) / str(tile.x)
-        )
+        dir_path = self.__tiles_path / str(tile.z) / str(tile.x)
         dir_path.mkdir(parents=True, exist_ok=True)
 
         tile_file = dir_path / f"{tile.y}.{image_format.lower()}"

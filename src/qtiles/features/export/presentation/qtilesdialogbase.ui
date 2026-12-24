@@ -2,921 +2,221 @@
 <ui version="4.0">
  <class>Dialog</class>
  <widget class="QDialog" name="Dialog">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>434</width>
-    <height>626</height>
-   </rect>
-  </property>
-  <property name="sizePolicy">
-   <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
-    <horstretch>0</horstretch>
-    <verstretch>0</verstretch>
-   </sizepolicy>
-  </property>
-  <property name="minimumSize">
-   <size>
-    <width>400</width>
-    <height>480</height>
-   </size>
-  </property>
-  <property name="windowTitle">
-   <string>QTiles</string>
-  </property>
+  <property name="geometry"><rect><x>0</x><y>0</y><width>560</width><height>640</height></rect></property>
+  <property name="minimumSize"><size><width>400</width><height>480</height></size></property>
+  <property name="windowTitle"><string notr="true">NextGIS QTiles</string></property>
   <layout class="QVBoxLayout" name="verticalLayout">
-   <property name="leftMargin">
-    <number>6</number>
-   </property>
-   <property name="topMargin">
-    <number>6</number>
-   </property>
-   <property name="rightMargin">
-    <number>6</number>
-   </property>
-   <property name="bottomMargin">
-    <number>6</number>
-   </property>
+   <property name="leftMargin"><number>9</number></property>
+   <property name="topMargin"><number>9</number></property>
+   <property name="rightMargin"><number>9</number></property>
+   <property name="bottomMargin"><number>9</number></property>
    <item>
-    <widget class="QScrollArea" name="scrollArea">
-     <property name="sizePolicy">
-      <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
-       <horstretch>0</horstretch>
-       <verstretch>0</verstretch>
-      </sizepolicy>
-     </property>
-     <property name="frameShape">
-      <enum>QFrame::NoFrame</enum>
-     </property>
-     <property name="horizontalScrollBarPolicy">
-      <enum>Qt::ScrollBarAlwaysOff</enum>
-     </property>
-     <property name="widgetResizable">
-      <bool>true</bool>
-     </property>
-     <widget class="QWidget" name="scrollAreaWidgetContents">
-      <property name="geometry">
-       <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>422</width>
-        <height>578</height>
-       </rect>
-      </property>
-      <layout class="QVBoxLayout" name="verticalLayout_2">
-       <property name="leftMargin">
-        <number>6</number>
-       </property>
-       <property name="topMargin">
-        <number>6</number>
-       </property>
-       <property name="rightMargin">
-        <number>6</number>
-       </property>
-       <property name="bottomMargin">
-        <number>6</number>
-       </property>
+    <layout class="QHBoxLayout" name="name_format_layout" stretch="0,1,0,0">
+      <item><widget class="QLabel" name="label_4"><property name="text"><string>Name</string></property><property name="buddy"><cstring>leRootDir</cstring></property></widget></item>
+     <item>
+      <widget class="QLineEdit" name="leRootDir">
+        <property name="accessibleName"><string>Tileset name</string></property>
+        <property name="placeholderText"><string>Enter a name</string></property>
+       <property name="maxLength"><number>64</number></property>
+      </widget>
+     </item>
+     <item><widget class="QLabel" name="label_8"><property name="text"><string>Format</string></property><property name="buddy"><cstring>output_format_combo_box</cstring></property></widget></item>
+     <item>
+       <widget class="ElidingComboBox" name="output_format_combo_box">
+       <property name="sizePolicy"><sizepolicy hsizetype="Maximum" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        <property name="accessibleName"><string>Export format</string></property>
+        <property name="placeholderText"><string>Choose a format</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="save_path_layout" stretch="0,1">
+     <item><widget class="QLabel" name="label_11"><property name="text"><string>Save to</string></property></widget></item>
+     <item><widget class="QgsFileWidget" name="output_path_file_widget"><property name="fullUrl"><bool>true</bool></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QWidget" name="web_destination_widget">
+     <layout class="QHBoxLayout" name="web_destination_layout" stretch="0,1,0">
+      <property name="leftMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+      <item><widget class="QLabel" name="web_group_label"><property name="text"><string>Resource group</string></property></widget></item>
+      <item><widget class="QComboBox" name="web_group_combo"><property name="accessibleName"><string>Resource group</string></property><property name="placeholderText"><string>Choose a resource group</string></property><property name="sizeAdjustPolicy"><enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum></property></widget></item>
+      <item><widget class="QToolButton" name="web_browse_button"><property name="accessibleName"><string>Choose a resource group</string></property><property name="toolTip"><string>Choose a resource group</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="settings_tabs">
+     <property name="currentIndex"><number>0</number></property>
+     <widget class="QWidget" name="main_tab">
+      <attribute name="title"><string>Main</string></attribute>
+      <layout class="QVBoxLayout" name="main_tab_layout">
+         <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
        <item>
-        <widget class="QgsMessageBar" name="message_bar" native="true"/>
+        <widget class="QScrollArea" name="scrollArea">
+         <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+         <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+         <property name="widgetResizable"><bool>true</bool></property>
+         <widget class="QWidget" name="scrollAreaWidgetContents">
+           <layout class="QVBoxLayout" name="verticalLayout_2">
+            <property name="spacing"><number>12</number></property>
+           <item>
+             <widget class="HeaderGroupBox" name="extent_groupbox">
+              <property name="title"><string>Extent</string></property>
+               <widget class="SquareToolButton" name="show_extent_button"><property name="accessibleName"><string>Show extent</string></property><property name="toolTip"><string>Show extent</string></property><property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property></widget>
+               <widget class="SquareToolButton" name="snap_extent_button"><property name="accessibleName"><string>Snap to tile boundaries</string></property><property name="toolTip"><string>Snap to tile boundaries</string></property><property name="checkable"><bool>true</bool></property></widget>
+              <widget class="QWidget" name="extent_contents">
+               <layout class="QVBoxLayout" name="extent_layout">
+                <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+                <item><widget class="QTilesExtentWidget" name="extent_widget" native="true"/></item>
+                 <item><widget class="WrappingCheckBox" name="clip_to_extent_checkbox"><property name="text"><string>Clip tiles to extent</string></property><property name="toolTip"><string>Outside the extent: transparent in PNG, map background color in JPEG.</string></property></widget></item>
+               </layout>
+              </widget>
+            </widget>
+           </item>
+           <item>
+             <widget class="HeaderGroupBox" name="tile_levels_groupbox">
+              <property name="title"><string>Tile levels</string></property>
+              <widget class="SquareToolButton" name="show_tile_grid_button"><property name="accessibleName"><string>Show tile grid</string></property><property name="toolTip"><string>Show tile grid</string></property><property name="checkable"><bool>true</bool></property></widget>
+               <widget class="SquareToolButton" name="show_tile_labels_button"><property name="accessibleName"><string>Show tile coordinates</string></property><property name="toolTip"><string>Show tile coordinates</string></property><property name="checkable"><bool>true</bool></property></widget>
+              <widget class="ZoomRangeWidget" name="zoom_widget" native="true"/>
+            </widget>
+           </item>
+           <item>
+             <widget class="HeaderGroupBox" name="tile_parameters_groupbox">
+              <property name="title"><string>Tile Parameters</string></property>
+              <widget class="QWidget" name="tile_parameters_contents">
+              <layout class="QFormLayout" name="tile_parameters_layout">
+               <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+               <item row="0" column="0"><widget class="QLabel" name="label_3"><property name="text"><string>Tile size</string></property><property name="buddy"><cstring>tile_size_combo_box</cstring></property></widget></item>
+               <item row="0" column="1"><widget class="QComboBox" name="tile_size_combo_box"/></item>
+               <item row="1" column="0"><widget class="QLabel" name="label_6"><property name="text"><string>Image format</string></property><property name="buddy"><cstring>cmbFormat</cstring></property></widget></item>
+               <item row="1" column="1"><widget class="QComboBox" name="cmbFormat"/></item>
+              </layout>
+              </widget>
+            </widget>
+           </item>
+             <item><spacer name="main_spacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+          </layout>
+         </widget>
+        </widget>
        </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout">
-         <property name="leftMargin">
-          <number>0</number>
-         </property>
-         <property name="topMargin">
-          <number>0</number>
-         </property>
-         <property name="rightMargin">
-          <number>0</number>
-         </property>
-         <property name="bottomMargin">
-          <number>0</number>
-         </property>
-         <item>
-          <widget class="QLabel" name="label_4">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="font">
-            <font>
-             <weight>75</weight>
-             <bold>true</bold>
-            </font>
-           </property>
-           <property name="styleSheet">
-            <string notr="true"/>
-           </property>
-           <property name="text">
-            <string>Tileset name</string>
-           </property>
-           <property name="alignment">
-            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-           </property>
-           <property name="margin">
-            <number>0</number>
-           </property>
-           <property name="indent">
-            <number>0</number>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLineEdit" name="leRootDir">
-           <property name="maxLength">
-            <number>64</number>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="groupBox">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="title">
-          <string>Output</string>
-         </property>
-         <layout class="QVBoxLayout" name="verticalLayout_8">
-          <property name="leftMargin">
-           <number>9</number>
-          </property>
-          <property name="topMargin">
-           <number>9</number>
-          </property>
-          <property name="rightMargin">
-           <number>9</number>
-          </property>
-          <property name="bottomMargin">
-           <number>9</number>
-          </property>
-          <item>
-           <layout class="QFormLayout" name="formLayout_2">
-            <item row="0" column="0">
-             <widget class="QLabel" name="label_8">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="text">
-               <string>Format</string>
-              </property>
+      </layout>
+     </widget>
+      <widget class="QWidget" name="publication_tab">
+       <attribute name="title"><string>Publication</string></attribute>
+       <layout class="QVBoxLayout" name="publication_tab_layout">
+        <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+        <item>
+         <widget class="QScrollArea" name="publication_scroll_area">
+          <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+          <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QWidget" name="publication_scroll_contents">
+           <layout class="QVBoxLayout" name="publication_settings_layout">
+            <item>
+              <layout class="QFormLayout" name="publication_layout">
+               <item row="0" column="0"><widget class="QLabel" name="viewer_label"><property name="text"><string>Engine</string></property><property name="buddy"><cstring>viewer_combo_box</cstring></property></widget></item>
+                <item row="0" column="1"><widget class="QComboBox" name="viewer_combo_box"><property name="toolTip"><string>Create an HTML map for tiles saved to a folder.</string></property></widget></item>
+              </layout>
+            </item>
+            <item>
+             <widget class="HeaderGroupBox" name="viewer_controls_group">
+              <property name="title"><string>Map controls</string></property>
+              <widget class="QWidget" name="viewer_controls_contents">
+               <layout class="QVBoxLayout" name="viewer_controls_layout">
+                <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+                <item><widget class="WrappingCheckBox" name="viewer_zoom"><property name="text"><string>Zoom buttons</string></property><property name="checked"><bool>true</bool></property></widget></item>
+                <item><widget class="WrappingCheckBox" name="viewer_location"><property name="text"><string>Location</string></property></widget></item>
+                <item><widget class="WrappingCheckBox" name="viewer_levels"><property name="text"><string>Tile levels</string></property></widget></item>
+                <item><widget class="WrappingCheckBox" name="viewer_scale"><property name="text"><string>Scale bar</string></property><property name="checked"><bool>true</bool></property></widget></item>
+                <item><widget class="WrappingCheckBox" name="viewer_fit"><property name="text"><string>Full extent</string></property><property name="checked"><bool>true</bool></property></widget></item>
+                <item><widget class="WrappingCheckBox" name="viewer_opacity"><property name="text"><string>Tile opacity</string></property><property name="checked"><bool>true</bool></property></widget></item>
+               </layout>
+              </widget>
              </widget>
             </item>
-            <item row="0" column="1">
-             <layout class="QHBoxLayout" name="horizontalLayout_6">
-              <item>
-               <widget class="QComboBox" name="output_format_combo_box">
-                <property name="sizePolicy">
-                 <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                  <horstretch>0</horstretch>
-                  <verstretch>0</verstretch>
-                 </sizepolicy>
-                </property>
-                <property name="minimumSize">
-                 <size>
-                  <width>0</width>
-                  <height>0</height>
-                 </size>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <spacer name="horizontalSpacer_3">
-                <property name="orientation">
-                 <enum>Qt::Horizontal</enum>
-                </property>
-                <property name="sizeHint" stdset="0">
-                 <size>
-                  <width>40</width>
-                  <height>20</height>
-                 </size>
-                </property>
-               </spacer>
-              </item>
-             </layout>
-            </item>
-            <item row="1" column="0">
-             <widget class="QLabel" name="label_11">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="text">
-               <string>Path</string>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="1">
-             <widget class="QgsFileWidget" name="output_path_file_widget">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="fullUrl">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
+            <item><spacer name="publication_spacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
            </layout>
-          </item>
-         </layout>
-        </widget>
-       </item>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="advanced_tab">
+      <attribute name="title"><string>Advanced Parameters</string></attribute>
+      <layout class="QVBoxLayout" name="advanced_tab_layout">
+         <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
        <item>
-        <widget class="QGroupBox" name="extent_groupbox">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="autoFillBackground">
-          <bool>false</bool>
-         </property>
-         <property name="title">
-          <string>Extent</string>
-         </property>
-         <property name="flat">
-          <bool>false</bool>
-         </property>
-         <layout class="QVBoxLayout" name="verticalLayout_7">
-          <property name="spacing">
-           <number>6</number>
-          </property>
-          <property name="leftMargin">
-           <number>9</number>
-          </property>
-          <property name="topMargin">
-           <number>9</number>
-          </property>
-          <property name="rightMargin">
-           <number>9</number>
-          </property>
-          <property name="bottomMargin">
-           <number>9</number>
-          </property>
-          <item>
-           <widget class="QTilesExtentWidget" name="extent_widget" native="true"/>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="groupBox_3">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="title">
-          <string>Zoom</string>
-         </property>
-         <layout class="QVBoxLayout" name="verticalLayout_6" stretch="0">
-          <property name="leftMargin">
-           <number>9</number>
-          </property>
-          <property name="topMargin">
-           <number>9</number>
-          </property>
-          <property name="rightMargin">
-           <number>9</number>
-          </property>
-          <property name="bottomMargin">
-           <number>9</number>
-          </property>
-          <item>
-           <widget class="QWidget" name="zoom_widget" native="true">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>500</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <layout class="QHBoxLayout" name="horizontalLayout_4">
-             <property name="leftMargin">
-              <number>0</number>
-             </property>
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="rightMargin">
-              <number>0</number>
-             </property>
-             <property name="bottomMargin">
-              <number>0</number>
-             </property>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_2">
-               <item>
-                <widget class="QLabel" name="label">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="text">
-                  <string>Minimum zoom</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="ZoomLevelSpinBox" name="min_zoom_level_spinbox" native="true">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="horizontalSpacer_2">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>40</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_3">
-               <item>
-                <widget class="QLabel" name="label_2">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="text">
-                  <string>Maximum zoom</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="ZoomLevelSpinBox" name="max_zoom_level_spinbox" native="true">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="horizontalSpacer">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>40</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-              </layout>
-             </item>
+        <widget class="QScrollArea" name="advanced_scroll_area">
+         <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+         <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+         <property name="widgetResizable"><bool>true</bool></property>
+         <widget class="QWidget" name="advanced_scroll_contents">
+          <layout class="QVBoxLayout" name="advanced_parameters_layout">
+           <item>
+            <layout class="QFormLayout" name="quality_dpi_layout">
+             <item row="0" column="0"><widget class="QLabel" name="label_dpi"><property name="text"><string>DPI</string></property><property name="buddy"><cstring>spinbox_dpi</cstring></property></widget></item>
+             <item row="0" column="1"><widget class="QSpinBox" name="spinbox_dpi"><property name="minimum"><number>48</number></property><property name="maximum"><number>600</number></property><property name="value"><number>96</number></property></widget></item>
+              <item row="1" column="0"><widget class="QLabel" name="label_7"><property name="text"><string>JPEG quality</string></property><property name="buddy"><cstring>spnQuality</cstring></property></widget></item>
+              <item row="1" column="1"><widget class="QSpinBox" name="spnQuality"><property name="suffix"><string>%</string></property><property name="maximum"><number>100</number></property></widget></item>
+              <item row="2" column="0"><widget class="QLabel" name="metatile_size_label"><property name="text"><string>Metatile size</string></property><property name="buddy"><cstring>metatile_size_spin_box</cstring></property></widget></item>
+              <item row="2" column="1"><widget class="QSpinBox" name="metatile_size_spin_box"><property name="toolTip"><string>Maximum number of tiles per side of a render block. Use 1 to render tiles separately. Large tiles may use smaller blocks.</string></property></widget></item>
             </layout>
-           </widget>
-          </item>
-         </layout>
+           </item>
+              <item><widget class="WrappingCheckBox" name="chkAntialiasing"><property name="text"><string>Antialiasing</string></property><property name="checked"><bool>true</bool></property></widget></item>
+              <item><widget class="WrappingCheckBox" name="prefer_processing_checkbox"><property name="text"><string>Try QGIS Processing for compatible exports</string></property><property name="toolTip"><string>Applies only to compatible JPEG folder exports without clipping. Other exports use NextGIS QTiles.</string></property></widget></item>
+             <item><widget class="WrappingCheckBox" name="transparent_background_checkbox"><property name="text"><string>Transparent background</string></property><property name="checked"><bool>true</bool></property></widget></item>
+             <item><widget class="WrappingCheckBox" name="chkRenderOutsideTiles"><property name="text"><string>Include tiles outside layer extents</string></property></widget></item>
+             <item><widget class="WrappingCheckBox" name="chkTMSConvention"><property name="text"><string>TMS tile numbering</string></property></widget></item>
+             <item><widget class="WrappingCheckBox" name="chkMBTilesCompression"><property name="text"><string>Compress MBTiles</string></property></widget></item>
+             <item><widget class="WrappingCheckBox" name="chkWriteJson"><property name="text"><string>Save a separate JSON metadata file</string></property></widget></item>
+             <item><widget class="WrappingCheckBox" name="chkWriteOverview"><property name="text"><string>Save an overview image</string></property></widget></item>
+             <item><widget class="WrappingCheckBox" name="chkWriteMapurl"><property name="text"><string>Save a MapURL file</string></property></widget></item>
+           <item><spacer name="advanced_spacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+          </layout>
+         </widget>
         </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="groupBox_2">
-         <property name="title">
-          <string>Tile Parameters</string>
-         </property>
-         <layout class="QVBoxLayout" name="verticalLayout_4">
-          <item>
-           <widget class="QWidget" name="input_parameters_widget" native="true">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>500</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <layout class="QGridLayout" name="gridLayout_2" columnstretch="1,1">
-             <property name="leftMargin">
-              <number>0</number>
-             </property>
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="rightMargin">
-              <number>0</number>
-             </property>
-             <property name="bottomMargin">
-              <number>0</number>
-             </property>
-             <item row="0" column="1">
-              <layout class="QFormLayout" name="formLayout_3">
-               <property name="horizontalSpacing">
-                <number>6</number>
-               </property>
-               <item row="0" column="0">
-                <widget class="QLabel" name="label_6">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="text">
-                  <string>Tile format</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="0" column="1">
-                <widget class="QComboBox" name="cmbFormat">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>60</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="currentText">
-                  <string/>
-                 </property>
-                </widget>
-               </item>
-               <item row="1" column="0">
-                <widget class="QLabel" name="label_7">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="text">
-                  <string>Quality</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="1" column="1">
-                <widget class="QSpinBox" name="spnQuality">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>60</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="suffix">
-                  <string>%</string>
-                 </property>
-                 <property name="maximum">
-                  <number>100</number>
-                 </property>
-                </widget>
-               </item>
-              </layout>
-             </item>
-             <item row="0" column="0">
-              <layout class="QFormLayout" name="formLayout">
-               <property name="horizontalSpacing">
-                <number>6</number>
-               </property>
-               <item row="0" column="0">
-                <widget class="QLabel" name="label_3">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="text">
-                  <string>Tile size</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="0" column="1">
-                <widget class="QSpinBox" name="tile_size_spinbox">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>60</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="suffix">
-                  <string> px</string>
-                 </property>
-                 <property name="minimum">
-                  <number>128</number>
-                 </property>
-                 <property name="maximum">
-                  <number>2048</number>
-                 </property>
-                 <property name="value">
-                  <number>256</number>
-                 </property>
-                </widget>
-               </item>
-               <item row="1" column="0">
-                <widget class="QLabel" name="label_dpi">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="text">
-                  <string>DPI</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="1" column="1">
-                <widget class="QSpinBox" name="spinbox_dpi">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>60</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="minimum">
-                  <number>48</number>
-                 </property>
-                 <property name="maximum">
-                  <number>600</number>
-                 </property>
-                 <property name="value">
-                  <number>96</number>
-                 </property>
-                </widget>
-               </item>
-              </layout>
-             </item>
-            </layout>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QgsCollapsibleGroupBox" name="grpParameters">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="font">
-          <font>
-           <weight>50</weight>
-           <bold>false</bold>
-          </font>
-         </property>
-         <property name="styleSheet">
-          <string notr="true">QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  top: 1px;}, QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;} QgsCollapsibleGroupBoxBasic { border: none; }QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}QgsCollapsibleGroupBoxBasic::title, QgsCollapsibleGroupBox::title {  subcontrol-origin: margin;  subcontrol-position: top left;  margin-left: 20px;  margin-right: 5px;  left: 0px;  top: 2px;}</string>
-         </property>
-         <property name="title">
-          <string>Advanced Parameters</string>
-         </property>
-         <property name="collapsed">
-          <bool>true</bool>
-         </property>
-         <property name="scrollOnExpand">
-          <bool>true</bool>
-         </property>
-         <property name="saveCollapsedState">
-          <bool>true</bool>
-         </property>
-         <layout class="QVBoxLayout" name="verticalLayout_5">
-          <property name="leftMargin">
-           <number>9</number>
-          </property>
-          <property name="topMargin">
-           <number>9</number>
-          </property>
-          <property name="rightMargin">
-           <number>9</number>
-          </property>
-          <property name="bottomMargin">
-           <number>6</number>
-          </property>
-          <item>
-           <layout class="QVBoxLayout" name="verticalLayout_3">
-            <item>
-             <widget class="QCheckBox" name="chkAntialiasing">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="text">
-               <string>Enable antialiasing</string>
-              </property>
-              <property name="checked">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="transparent_background_checkbox">
-              <property name="text">
-               <string>Render tiles with transparent background</string>
-              </property>
-              <property name="checked">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="chkRenderOutsideTiles">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="text">
-               <string>Render tiles outside layers extents</string>
-              </property>
-              <property name="checked">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="chkTMSConvention">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="text">
-               <string>Enable TMS tile convention</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="chkMBTilesCompression">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="text">
-               <string>Enable MBTiles compression</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="chkWriteJson">
-              <property name="text">
-               <string>Write JSON metadata file</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="chkWriteOverview">
-              <property name="text">
-               <string>Write overview image file</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="chkWriteMapurl">
-              <property name="text">
-               <string>Write MapURL file</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="chkWriteViewer">
-              <property name="text">
-               <string>Write Leaflet viewer</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <spacer name="verticalSpacer">
-              <property name="orientation">
-               <enum>Qt::Vertical</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>20</width>
-                <height>5</height>
-               </size>
-              </property>
-             </spacer>
-            </item>
-           </layout>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <spacer name="verticalSpacer_2">
-         <property name="orientation">
-          <enum>Qt::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>40</height>
-          </size>
-         </property>
-        </spacer>
        </item>
       </layout>
      </widget>
     </widget>
    </item>
    <item>
-    <layout class="QGridLayout" name="gridLayout" columnstretch="0,1,0">
-     <property name="leftMargin">
-      <number>6</number>
-     </property>
-     <property name="topMargin">
-      <number>0</number>
-     </property>
-     <property name="rightMargin">
-      <number>6</number>
-     </property>
-     <property name="bottomMargin">
-      <number>6</number>
-     </property>
-     <property name="horizontalSpacing">
-      <number>6</number>
-     </property>
-     <item row="0" column="0">
-      <widget class="QPushButton" name="about_button">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="text">
-        <string>About plugin…</string>
-       </property>
-      </widget>
-     </item>
-     <item row="0" column="1">
-      <widget class="QProgressBar" name="progressBar">
-       <property name="value">
-        <number>0</number>
-       </property>
-       <property name="textVisible">
-        <bool>true</bool>
-       </property>
-       <property name="invertedAppearance">
-        <bool>false</bool>
-       </property>
-      </widget>
-     </item>
-     <item row="0" column="2">
-      <widget class="QDialogButtonBox" name="buttonBox">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="standardButtons">
-        <set>QDialogButtonBox::Close</set>
-       </property>
-      </widget>
-     </item>
+     <layout class="QGridLayout" name="export_status_layout">
+      <item row="0" column="0">
+       <widget class="QGroupBox" name="export_estimate_groupbox">
+        <property name="accessibleName"><string>Export estimate</string></property>
+        <layout class="QVBoxLayout" name="estimate_layout"><item><widget class="QLabel" name="tile_count_label"><property name="text"><string>Select an extent to estimate the tile count.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout>
+       </widget>
+      </item>
+      <item row="0" column="0"><widget class="QProgressBar" name="progressBar"><property name="value"><number>0</number></property></widget></item>
+      <item row="0" column="0"><widget class="QgsMessageBar" name="message_bar" native="true"/></item>
+     </layout>
+    </item>
+   <item>
+    <layout class="QHBoxLayout" name="button_layout">
+       <item><widget class="QPushButton" name="about_button"/></item>
+      <item><widget class="WrappingCheckBox" name="add_to_project_checkbox"><property name="text"><string>Add to project</string></property></widget></item>
+     <item><spacer name="button_spacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+     <item><widget class="QDialogButtonBox" name="buttonBox"><property name="standardButtons"><set>QDialogButtonBox::Close</set></property></widget></item>
     </layout>
    </item>
   </layout>
  </widget>
  <customwidgets>
-  <customwidget>
-   <class>QgsCollapsibleGroupBox</class>
-   <extends>QGroupBox</extends>
-   <header>qgscollapsiblegroupbox.h</header>
-   <container>1</container>
-  </customwidget>
-  <customwidget>
-   <class>QgsFileWidget</class>
-   <extends>QWidget</extends>
-   <header>qgsfilewidget.h</header>
-  </customwidget>
-  <customwidget>
-   <class>QTilesExtentWidget</class>
-   <extends>QWidget</extends>
-   <header>qtiles.qtiles_extent_widget</header>
-   <container>1</container>
-  </customwidget>
-  <customwidget>
-   <class>ZoomLevelSpinBox</class>
-   <extends>QWidget</extends>
-   <header>qtiles.zoom_level_spin_box</header>
-   <container>1</container>
-  </customwidget>
-  <customwidget>
-   <class>QgsMessageBar</class>
-   <extends>QWidget</extends>
-   <header>qgis.gui</header>
-   <container>1</container>
-  </customwidget>
+  <customwidget><class>QgsFileWidget</class><extends>QWidget</extends><header>qgsfilewidget.h</header></customwidget>
+  <customwidget><class>QTilesExtentWidget</class><extends>QWidget</extends><header>qtiles.features.tile_grid.presentation.qtiles_extent_widget</header></customwidget>
+    <customwidget><class>ZoomRangeWidget</class><extends>QWidget</extends><header>qtiles.features.tile_grid.presentation.zoom_range_widget</header></customwidget>
+    <customwidget><class>HeaderGroupBox</class><extends>QWidget</extends><header>qtiles.ui_kit.controls.header_group_box</header><container>1</container></customwidget>
+    <customwidget><class>WrappingCheckBox</class><extends>QCheckBox</extends><header>qtiles.ui_kit.controls.wrapping_check_box</header></customwidget>
+     <customwidget><class>SquareToolButton</class><extends>QToolButton</extends><header>qtiles.ui_kit.controls.square_tool_button</header></customwidget>
+     <customwidget><class>ElidingComboBox</class><extends>QComboBox</extends><header>qtiles.ui_kit.controls.eliding_combo_box</header></customwidget>
+  <customwidget><class>QgsMessageBar</class><extends>QWidget</extends><header>qgis.gui</header></customwidget>
  </customwidgets>
  <resources/>
  <connections>
-  <connection>
-   <sender>buttonBox</sender>
-   <signal>accepted()</signal>
-   <receiver>Dialog</receiver>
-   <slot>accept()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>248</x>
-     <y>254</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>157</x>
-     <y>274</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>buttonBox</sender>
-   <signal>rejected()</signal>
-   <receiver>Dialog</receiver>
-   <slot>reject()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>316</x>
-     <y>260</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>286</x>
-     <y>274</y>
-    </hint>
-   </hints>
-  </connection>
+  <connection><sender>buttonBox</sender><signal>rejected()</signal><receiver>Dialog</receiver><slot>reject()</slot><hints><hint type="sourcelabel"><x>0</x><y>0</y></hint><hint type="destinationlabel"><x>0</x><y>0</y></hint></hints></connection>
  </connections>
 </ui>

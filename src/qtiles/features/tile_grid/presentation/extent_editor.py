@@ -443,7 +443,8 @@ class ExtentEditor(QObject):
 
     def _update_polygon_items(self) -> None:
         polygon = self._polygon_draft or self._polygon
-        assert polygon is not None
+        if polygon is None:
+            raise RuntimeError("No polygon to edit")
         try:
             transform = self._polygon_transform()
             points = [
@@ -470,7 +471,8 @@ class ExtentEditor(QObject):
             pass
 
     def _move_vertex(self, position: QPoint) -> None:
-        assert self._polygon is not None and self._polygon_vertex is not None
+        if self._polygon is None or self._polygon_vertex is None:
+            raise RuntimeError("No active polygon vertex")
         try:
             point = self._polygon_transform().transform(
                 self._canvas.getCoordinateTransform().toMapCoordinates(
@@ -597,7 +599,8 @@ class ExtentEditor(QObject):
         domain: QgsRectangle,
         snap: Optional[SnapMatch] = None,
     ) -> QgsRectangle:
-        assert self._extent is not None and self._drag_handle is not None
+        if self._extent is None or self._drag_handle is None:
+            raise RuntimeError("Missing extent for the current edit")
         extent = self._extent
         handle = self._drag_handle
         center = extent.center()
@@ -617,7 +620,8 @@ class ExtentEditor(QObject):
             )
         else:
             origin = self._anchor
-        assert origin is not None
+        if origin is None:
+            raise RuntimeError("Missing drag origin")
         width = extent.width() / (2 if symmetric or vertical_edge else 1)
         height = extent.height() / (2 if symmetric or horizontal_edge else 1)
         delta_x, delta_y = point.x() - origin.x(), point.y() - origin.y()
@@ -685,7 +689,8 @@ class ExtentEditor(QObject):
     def _translated_extent(
         self, point: QgsPointXY, domain: QgsRectangle
     ) -> QgsRectangle:
-        assert self._extent is not None and self._anchor is not None
+        if self._extent is None or self._anchor is None:
+            raise RuntimeError("Missing extent for the current edit")
         return QgsRectangle(
             *translate_extent(
                 rectangle_bounds(self._extent),
@@ -699,7 +704,8 @@ class ExtentEditor(QObject):
     def _resize_sides(
         self, point: QgsPointXY, symmetric: bool
     ) -> Tuple[int, ...]:
-        assert self._extent is not None and self._drag_handle is not None
+        if self._extent is None or self._drag_handle is None:
+            raise RuntimeError("Missing extent for the current edit")
         handle = self._drag_handle
         origin = (
             self._extent.center()
@@ -732,7 +738,8 @@ class ExtentEditor(QObject):
         proportional: bool,
         domain: QgsRectangle,
     ) -> Tuple[QgsRectangle, SnappedEdges]:
-        assert self._drag_handle is not None and self._extent is not None
+        if self._drag_handle is None or self._extent is None:
+            raise RuntimeError("Missing extent or drag handle")
         targets = self._snap_targets
         if not self._snap_enabled or targets is None or draft.isEmpty():
             return draft, SnappedEdges.NONE
@@ -825,8 +832,10 @@ class ExtentEditor(QObject):
         symmetric: bool = False,
         proportional: bool = False,
     ) -> None:
-        assert self._anchor is not None
-        assert self._drag_handle is not None and self._extent is not None
+        if self._anchor is None:
+            raise RuntimeError("Missing drag anchor")
+        if self._drag_handle is None or self._extent is None:
+            raise RuntimeError("Missing extent or drag handle")
         self._drag_position = QPoint(position)
         if position == self._drag_start_position:
             if (
@@ -1043,7 +1052,8 @@ class ExtentEditor(QObject):
             handle = self._hit_handle(position)
             if handle is None:
                 return False
-            assert self._extent is not None
+            if self._extent is None:
+                raise RuntimeError("Missing extent for the current edit")
             if handle == 8:
                 try:
                     point = (

@@ -589,7 +589,8 @@ class TileGridRenderer(QObject):
             settings = QgsMapSettings(self._canvas.mapSettings())
             self.update_reference_zoom()
             reference = self._reference
-            assert reference is not None
+            if reference is None:
+                raise RuntimeError("Could not determine the reference zoom")
             geometry = self._grid_geometry(settings, reference.current)
             if geometry is None:
                 self._hide_preview()

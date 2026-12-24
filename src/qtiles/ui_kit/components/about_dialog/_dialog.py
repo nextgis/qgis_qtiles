@@ -399,13 +399,13 @@ class AboutDialog(QDialog):
         license_url = self._component_text(component_data, "license_url")
         project_url = self._component_text(component_data, "project_url")
 
-        if None in (title, description, license_url, project_url):
+        if (
+            title is None
+            or description is None
+            or license_url is None
+            or project_url is None
+        ):
             return None
-
-        assert title is not None
-        assert description is not None
-        assert license_url is not None
-        assert project_url is not None
 
         version = self._component_text(component_data, "version")
 

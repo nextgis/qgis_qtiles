@@ -93,7 +93,8 @@ class TileGeneration:
         self.used_processing = False
 
         project = QgsProject.instance()
-        assert project is not None
+        if project is None:
+            raise RuntimeError("QGIS project is unavailable")
         self._renderer = MetatileRenderer(project, layers, options)
         if (
             options.prefer_processing

@@ -55,7 +55,8 @@ def select_group(
     )
     layout.addWidget(buttons)
     ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
-    assert ok is not None
+    if ok is None:
+        raise RuntimeError("Resource dialog has no OK button")
     ok.setEnabled(False)
 
     def update_selection(index: QModelIndex) -> None:
@@ -66,7 +67,8 @@ def select_group(
             dialog.accept()
 
     selection = tree.selectionModel()
-    assert selection is not None
+    if selection is None:
+        raise RuntimeError("Resource tree has no selection model")
     selection.currentChanged.connect(update_selection)
     buttons.accepted.connect(accept)
     buttons.rejected.connect(dialog.reject)

@@ -230,7 +230,8 @@ class QTilesDialog(QDialog, FORM_CLASS):
         self.manageGui()
 
         canvas = self.iface.mapCanvas()
-        assert canvas is not None
+        if canvas is None:
+            raise RuntimeError("QGIS map canvas is unavailable")
         self.grid_renderer = TileGridRenderer(canvas, self)
         self.grid_renderer.update_map_zoom_estimate()
         self.extent_editor = ExtentEditor(
@@ -920,7 +921,8 @@ class QTilesDialog(QDialog, FORM_CLASS):
             return
         index = QModelIndex(target.index)
         model = index.model()
-        assert model is not None
+        if model is None:
+            raise RuntimeError("The selected resource group has no model")
         combo.setModel(model)
         combo.setRootModelIndex(index.parent())
         combo.setCurrentIndex(index.row())
@@ -1130,7 +1132,10 @@ class QTilesDialog(QDialog, FORM_CLASS):
         try:
             if web:
                 target = self._web_target
-                assert target is not None
+                if target is None:
+                    raise RuntimeError(
+                        "No resource group selected for publication"
+                    )
                 self._web_publication = connect.WebPublication(
                     target,
                     tileset_name,
@@ -1323,7 +1328,8 @@ class QTilesDialog(QDialog, FORM_CLASS):
 
     def _submit_web_publication(self) -> None:
         publication = self._web_publication
-        assert publication is not None
+        if publication is None:
+            raise RuntimeError("No pending web publication")
         model = self._web_model()
         if model is None:
             self._discard_web_staging()

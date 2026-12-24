@@ -82,7 +82,8 @@ class QTilesDesktop:
         self.__qtiles_menu.addAction(self.__action_about)
 
         raster_menu = self.iface.rasterMenu()
-        assert raster_menu is not None
+        if raster_menu is None:
+            raise RuntimeError("QGIS raster menu is unavailable")
         raster_menu.addMenu(self.__qtiles_menu)
         gui.callback(raster_menu.removeAction, self.__qtiles_menu.menuAction())
 
@@ -90,7 +91,8 @@ class QTilesDesktop:
             "QTiles", "NextGIS QTiles Toolbar"
         )
         self.__qtiles_toolbar = self.iface.addToolBar(toolbar_title)
-        assert self.__qtiles_toolbar is not None
+        if self.__qtiles_toolbar is None:
+            raise RuntimeError("Could not create the QTiles toolbar")
         gui.callback(self.__qtiles_toolbar.deleteLater)
         gui.callback(self.__qtiles_toolbar.hide)
         self.__qtiles_toolbar.setObjectName("QTilesToolbar")
@@ -104,7 +106,8 @@ class QTilesDesktop:
         gui.callback(self.__show_help_action.deleteLater)
         self.__show_help_action.triggered.connect(self.about)
         self.__plugin_help_menu = self.iface.pluginHelpMenu()
-        assert self.__plugin_help_menu is not None
+        if self.__plugin_help_menu is None:
+            raise RuntimeError("QGIS plugin help menu is unavailable")
         self.__plugin_help_menu.addAction(self.__show_help_action)
         gui.callback(
             self.__plugin_help_menu.removeAction, self.__show_help_action

@@ -1,10 +1,10 @@
 import re
 import uuid
 from html import escape
-from typing import TYPE_CHECKING, List, Optional
+from typing import List, Optional, cast
 
 from qgis.core import Qgis
-from qgis.gui import QgsMessageBar, QgsMessageBarItem
+from qgis.gui import QgisInterface, QgsMessageBar, QgsMessageBarItem
 from qgis.PyQt.QtCore import QObject, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
@@ -15,7 +15,7 @@ from qgis.PyQt.QtWidgets import (
     QSizePolicy,
     QWidget,
 )
-from qgis.utils import iface
+from qgis.utils import iface as qgis_iface
 
 from qtiles.platform.nextgis import report_issue, utm_tags
 from qtiles.platform.qgis.localization import plugin_metadata
@@ -29,10 +29,7 @@ from qtiles.plugin.logging import logger
 from qtiles.plugin.notifier.notifier_interface import NotifierInterface
 from qtiles.shared.exceptions import QTilesError, QTilesWarning
 
-if TYPE_CHECKING:
-    from qgis.gui import QgisInterface
-
-    assert isinstance(iface, QgisInterface)
+iface = cast(QgisInterface, qgis_iface)
 
 
 def let_us_know() -> None:
@@ -175,7 +172,8 @@ class MessageBarNotifier(NotifierInterface):
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
         )
         layout = item.layout()
-        assert isinstance(layout, QHBoxLayout)
+        if not isinstance(layout, QHBoxLayout):
+            raise RuntimeError("Unexpected message bar layout")
         layout.addWidget(label, 1)
         return item
 

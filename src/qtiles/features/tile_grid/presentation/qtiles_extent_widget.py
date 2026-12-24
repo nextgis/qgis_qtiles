@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Optional
+from typing import Optional, cast
 
 from qgis.core import (
     Qgis,
@@ -12,10 +12,10 @@ from qgis.core import (
     QgsRectangle,
     QgsVectorLayer,
 )
-from qgis.gui import QgsExtentWidget, QgsMapTool
+from qgis.gui import QgisInterface, QgsExtentWidget, QgsMapTool
 from qgis.PyQt.QtCore import QCoreApplication, Qt, pyqtSignal
 from qgis.PyQt.QtWidgets import QAction, QToolButton, QWidget
-from qgis.utils import iface
+from qgis.utils import iface as qgis_iface
 
 from qtiles.features.tile_grid.infrastructure.extent import (
     compute_target_extent,
@@ -35,10 +35,7 @@ from qtiles.platform.qt.qobject import is_qobject_alive
 from qtiles.plugin.logging import logger
 from qtiles.ui_kit.icons.qgis import qgis_icon
 
-if TYPE_CHECKING:
-    from qgis.gui import QgisInterface
-
-    assert isinstance(iface, QgisInterface)
+iface = cast(QgisInterface, qgis_iface)
 
 
 class QTilesExtentWidget(QgsExtentWidget):
@@ -61,7 +58,8 @@ class QTilesExtentWidget(QgsExtentWidget):
         super().__init__(parent)
 
         self._map_canvas = iface.mapCanvas()
-        assert self._map_canvas is not None
+        if self._map_canvas is None:
+            raise RuntimeError("QGIS map canvas is unavailable")
         self._draw_tool = ExtentDrawTool(self._map_canvas)
         self._draw_tool.setParent(self)
         self._previous_map_tool: Optional[QgsMapTool] = None

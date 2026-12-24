@@ -444,10 +444,8 @@ def mbtiles_to_disk(mbtiles_file, directory_path, **kwargs):
         grid_data_cursor = con.execute(
             """select key_name, key_json FROM
             grid_data WHERE
-            zoom_level = %(zoom_level)d and
-            tile_column = %(tile_column)d and
-            tile_row = %(y)d;"""
-            % locals()
+            zoom_level = ? and tile_column = ? and tile_row = ?;""",
+            (zoom_level, tile_column, y),
         )
         if kwargs.get("scheme") == "xyz":
             y = flip_y(zoom_level, y)
